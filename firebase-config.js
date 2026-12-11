@@ -1,5 +1,5 @@
 export const firebaseConfig = {
-  apiKey: "AIzaSyBKpa3Vn30RZE0lk2M8RMKfVJKttZuNv5g",
+  apiKey: "AIzaSyBKpa3Vn30RZEOlk2M8RMKfVJKttZuNv5g",
   authDomain: "attendance-tracker-mmmut.firebaseapp.com",
   projectId: "attendance-tracker-mmmut",
   storageBucket: "attendance-tracker-mmmut.firebasestorage.app",
