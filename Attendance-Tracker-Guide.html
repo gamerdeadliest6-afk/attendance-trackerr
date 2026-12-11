@@ -1,0 +1,1138 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Attendance Tracker · Source and setup</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f8f2;color:#1a3027;font:17px/1.55 system-ui,sans-serif}
+header{background:#173f36;color:#f5f8ef;padding:2rem max(5vw,calc((100vw - 850px)/2))}
+header p{margin:.3rem 0}h1,h2,h3{line-height:1.18;letter-spacing:-.035em}
+h1,h2{font-family:Georgia,serif;font-weight:500}h1{font-size:clamp(2.4rem,6vw,4rem);margin:.2em 0}
+h2{font-size:2rem;margin:2.2em 0 .6em}main{width:min(90%,850px);margin:auto;padding-bottom:4rem}
+nav{display:flex;flex-wrap:wrap;gap:10px 16px;margin:1.1em 0}a{color:#256040;text-underline-offset:3px}
+details,pre{border:1px solid #d5dfd3;border-radius:10px;background:#fff;margin:.6em 0}
+summary{padding:14px;cursor:pointer}summary span{margin-left:12px;color:#52665b;font-size:.88em}
+pre{padding:16px;overflow:auto;font-size:.84em}details pre{margin:0;border:0;border-top:1px solid #d5dfd3;border-radius:0;max-height:65vh}
+li{margin:.7em 0}td,th{padding:.45em .65em;text-align:left;border-bottom:1px solid #d5dfd3}table{display:block;max-width:100%;overflow:auto;border-collapse:collapse;font-size:.91em}
+code{font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere}pre code{overflow-wrap:normal}
+@media(max-width:540px){ol,ul{padding-left:1.3em}summary span{display:block;margin-left:18px}}
+</style></head><body><header><p>SEMESTER II · ELECTRICAL ENGINEERING</p><h1>Attendance Tracker</h1><p>Complete source and publishing guide</p></header><main><nav aria-label="Guide sections"><a href="#source">Complete code</a><a href="#start-on-your-windows-laptop">Laptop test</a><a href="#publish-for-free-on-github-pages">GitHub Pages</a><a href="#install-and-test-on-your-android-phone">Android install</a><a href="#package-the-app-with-pwabuilder">PWABuilder</a><a href="#link-android-to-your-website">Website verification</a><a href="#upload-the-aab-to-google-play-closed-testing">Closed testing</a><a href="#store-listing">Store listing</a></nav><h2 id="source">Complete code</h2><p>The ZIP has every ready-to-run file. To read or copy the complete code, expand a filename below. The icons and install screenshots are supplied as PNGs inside the ZIP.</p><details name="source"><summary><strong>index.html</strong><span>Application entry point</span></summary><pre><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1, viewport-fit=cover&quot;&gt;
+  &lt;meta name=&quot;theme-color&quot; content=&quot;#173f36&quot;&gt;
+  &lt;meta name=&quot;description&quot; content=&quot;Your personal, offline college attendance register.&quot;&gt;
+  &lt;title&gt;Attendance Tracker&lt;/title&gt;
+  &lt;link rel=&quot;icon&quot; href=&quot;./icons/icon-192.png&quot;&gt;
+  &lt;link rel=&quot;apple-touch-icon&quot; href=&quot;./icons/icon-192.png&quot;&gt;
+  &lt;link rel=&quot;manifest&quot; href=&quot;./manifest.json&quot;&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;./style.css&quot;&gt;
+  &lt;script src=&quot;./app.js&quot; defer&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;a class=&quot;skip&quot; href=&quot;#main&quot;&gt;Skip to content&lt;/a&gt;
+  &lt;header class=&quot;mast&quot;&gt;
+    &lt;div class=&quot;wrap mast-inner&quot;&gt;
+      &lt;a class=&quot;brand&quot; href=&quot;#today&quot;&gt;
+        &lt;img src=&quot;./icons/icon-192.png&quot; width=&quot;38&quot; height=&quot;38&quot; alt=&quot;&quot;&gt;
+        Attendance Tracker
+      &lt;/a&gt;
+      &lt;span class=&quot;campus&quot;&gt;MMMUT &lt;span&gt;Gorakhpur&lt;/span&gt;&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/header&gt;
+  &lt;main id=&quot;main&quot; class=&quot;wrap&quot; tabindex=&quot;-1&quot;&gt;
+    &lt;noscript&gt;Turn on JavaScript in your browser to open your attendance register.&lt;/noscript&gt;
+  &lt;/main&gt;
+  &lt;nav id=&quot;nav&quot; class=&quot;bottom-nav&quot; aria-label=&quot;Main navigation&quot;&gt;&lt;/nav&gt;
+  &lt;dialog id=&quot;dialog&quot; aria-labelledby=&quot;dialog-title&quot;&gt;&lt;/dialog&gt;
+  &lt;div id=&quot;toast&quot; role=&quot;status&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+
+</code></pre></details><details name="source"><summary><strong>style.css</strong><span>Layout, colours and themes</span></summary><pre><code>:root {
+  color-scheme: light;
+  --bg: #f5f6f0; --paper: #fffefa; --ink: #192e27; --muted: #52665b;
+  --line: #d7ded3; --soft: #edf1e8; --accent: #285e43; --on-accent: #fff;
+  --green: #246343; --green-bg: #e4f2dc; --yellow: #76520d; --yellow-bg: #fff0cc;
+  --red: #983f38; --red-bg: #fae8e2; --shadow: 0 8px 22px #2034280d;
+  font: 16px/1.45 &quot;DM Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif;
+}
+:root[data-theme=&quot;dark&quot;] {
+  color-scheme: dark;
+  --bg: #111a16; --paper: #1b2620; --ink: #eef2e9; --muted: #b4c3b5;
+  --line: #38483b; --soft: #243227; --accent: #bbe69c; --on-accent: #18371e;
+  --green: #b3e6ae; --green-bg: #29452f; --yellow: #fed884; --yellow-bg: #45381e;
+  --red: #ffb4a5; --red-bg: #482d29; --shadow: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); }
+button, input, select { font: inherit; }
+button, .button, select, input:not([type=checkbox]) { min-height: 46px; }
+button, .button { cursor: pointer; }
+button, a, input, select { -webkit-tap-highlight-color: transparent; }
+a { color: var(--accent); text-underline-offset: 3px; }
+button, .button, select, input {
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 9px;
+}
+button, .button { padding: .58rem .9rem; font-weight: 650; }
+button:hover, .button:hover, .summary-row:hover { background: var(--soft); }
+button:disabled { cursor: default; opacity: .4; }
+:focus-visible { outline: 3px solid #749b40; outline-offset: 3px; }
+button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+button.danger { background: var(--red-bg); color: var(--red); border-color: var(--red); }
+.icon { height: 19px; width: 19px; flex: none; vertical-align: -.24em; }
+.skip { position: fixed; left: 8px; top: -150px; z-index: 9; padding: 12px; background: var(--paper); }
+.skip:focus { top: 5px; }
+.wrap { width: min(100% - 40px, 1060px); margin-inline: auto; }
+.mast { border-bottom: 1px solid var(--line); background: var(--paper); }
+.mast-inner, .brand, .row, .split, .actions, .nav-link, .mark, .section-label, .small-link {
+  display: flex; align-items: center;
+}
+.mast-inner, .split { justify-content: space-between; gap: 12px; }
+.mast-inner { min-height: 68px; }
+.brand { gap: 10px; color: var(--ink); text-decoration: none; font-size: 1.16rem; font-weight: 750; letter-spacing: -.045em; }
+.brand img { border-radius: 9px; }
+.campus, .eyebrow, .code, .count, .subject-id {
+  font: 650 .73rem/1.4 &quot;IBM Plex Mono&quot;, ui-monospace, Consolas, monospace;
+}
+.campus { border-left: 2px solid #96ad89; padding-left: 11px; }
+.campus span { color: var(--muted); font-weight: 450; }
+main { padding: 32px 0 calc(112px + env(safe-area-inset-bottom)); min-height: 70vh; }
+h1, h2, h3, p { margin: 0; }
+h1, .policy h1 { font: 500 clamp(2.5rem, 5.4vw, 4.1rem)/1.05 Georgia, &quot;Times New Roman&quot;, serif; letter-spacing: -.06em; }
+h2, #dialog-title { font: 500 1.6rem/1.2 Georgia, serif; letter-spacing: -.035em; }
+h3 { font-size: 1.03rem; line-height: 1.3; }
+.eyebrow { letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.page-head { margin-bottom: 20px; align-items: flex-end; flex-wrap: wrap; }
+.sub, .meta, small { color: var(--muted); font-size: .88rem; }
+.sub { margin-top: 6px; }
+.row, .actions { gap: 8px; }
+.actions { flex-wrap: wrap; }
+.hero {
+  position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 22px 30px; border-radius: 20px; background: #173f36; color: #f5f8ed;
+}
+.hero::before {
+  content: &quot;&quot;; position: absolute; inset: 0 0 0 50%; opacity: .12; pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent 0 23px, #b3d6b0 23px 24px),
+              repeating-linear-gradient(90deg, transparent 0 23px, #b3d6b0 23px 24px);
+  mask-image: linear-gradient(90deg, transparent, black);
+}
+.hero &gt; * { position: relative; }
+.hero-label { display: flex; gap: 7px; align-items: center; color: #dcebd8; font-weight: 600; font-size: .93rem; }
+.big-number { font-size: clamp(2.8rem, 5.2vw, 4.3rem); line-height: 1.12; font-weight: 670; letter-spacing: -.075em; margin: 4px 0; }
+.hero-note { font-size: .86rem; color: #d5e4d4; }
+.dial { width: clamp(108px, 18vw, 184px); text-align: center; flex: none; }
+.dial svg { display: block; width: 100%; }
+.dial span { display: inline-block; border-radius: 20px; padding: 4px 11px; color: #daefc4; background: #294f40; font: 650 .73rem ui-monospace, monospace; }
+.today-grid { display: grid; grid-template-columns: minmax(0, 1.68fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.section-head { margin: 25px 0 12px; min-height: 35px; }
+.count, .pill { border-radius: 6px; padding: 4px 8px; color: var(--muted); background: var(--soft); }
+.stack { display: grid; gap: 12px; }
+.card, .panel, .subject-box, .empty { border: 1px solid var(--line); border-radius: 15px; background: var(--paper); }
+.card, .panel, .empty { padding: 17px 19px; }
+.subject-id, .code { color: var(--muted); letter-spacing: .035em; }
+.ident { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
+.swatch { width: 9px; height: 9px; border-radius: 3px; background: var(--subject); display: inline-block; flex: none; }
+.card h3 { margin-bottom: 4px; }
+.card-head { align-items: flex-start; }
+.time-label { color: var(--muted); font-size: .86rem; }
+.mark-row { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 7px; margin-top: 14px; }
+.mark { justify-content: center; gap: 5px; padding: .45rem .2rem; font-size: .87rem; }
+.mark .icon { width: 16px; height: 16px; }
+.mark[aria-pressed=true][data-status=Present] { background: var(--green-bg); color: var(--green); border-color: var(--green); }
+.mark[aria-pressed=true][data-status=Absent] { background: var(--red-bg); color: var(--red); border-color: var(--red); }
+.mark[aria-pressed=true][data-status=Cancelled] { background: var(--soft); border-color: var(--muted); }
+.subject-box { overflow: hidden; }
+.summary-row { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; border: 0; border-radius: 0; padding: 13px 16px; }
+.summary-row + .summary-row { border-top: 1px solid var(--line); }
+.subject-tile {
+  width: 38px; height: 39px; display: grid; place-items: center; flex: none;
+  color: var(--subject); background: color-mix(in srgb, var(--subject) 11%, var(--paper)); border-radius: 9px;
+}
+.summary-text { flex: 1; min-width: 0; }
+.summary-text strong { display: block; font-size: .9rem; }
+.summary-text small { font-size: .76rem; font-weight: 500; }
+.pct { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.selected-date { padding: 7px 10px; max-width: 100%; }
+.small-link { color: var(--accent); text-decoration: none; gap: 5px; min-height: 44px; font-size: .86rem; font-weight: 650; }
+.small-link .icon { width: 16px; }
+.bottom-nav {
+  position: fixed; z-index: 3; bottom: max(10px, env(safe-area-inset-bottom)); left: 50%;
+  transform: translateX(-50%); display: grid; grid-template-columns: repeat(4, 1fr);
+  width: min(460px, calc(100% - 22px)); padding: 5px; border-radius: 19px; border: 1px solid var(--line);
+  background: var(--paper); box-shadow: 0 6px 26px #0d211b26;
+}
+.nav-link { flex-direction: column; gap: 2px; justify-content: center; min-height: 48px; color: var(--muted); border-radius: 13px; text-decoration: none; font-size: .72rem; font-weight: 650; }
+.nav-link[aria-current=page] { background: var(--soft); color: var(--accent); }
+.subject-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+.subject-card { text-align: left; padding: 18px; }
+.subject-card .split { align-items: flex-start; }
+.subject-card .pct { font-size: 1.32rem; }
+.bar { height: 6px; background: var(--soft); border-radius: 8px; margin: 14px 0 9px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: var(--value); background: var(--subject); border-radius: inherit; }
+.signal { display: inline-block; font-weight: 650; font-size: .79rem; line-height: 1.4; padding: 4px 8px; border-radius: 6px; }
+.neutral { color: var(--muted); background: var(--soft); }
+.good { color: var(--green); background: var(--green-bg); }
+.warn { color: var(--yellow); background: var(--yellow-bg); }
+.bad { color: var(--red); background: var(--red-bg); }
+.detail-head { margin-top: 15px; }
+.detail-head h1 { font-size: clamp(2.1rem, 5vw, 3.15rem); }
+.history-row + .history-row, .setting + .setting { border-top: 1px solid var(--line); }
+.history-row { padding: 14px 0; flex-wrap: wrap; }
+.history-row:first-child { padding-top: 0; }
+.history-row:last-child { padding-bottom: 0; }
+.group { max-width: 760px; }
+.setting { padding: 14px 0; display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+.setting:first-of-type { margin-top: 8px; }
+.setting label, .setting strong { font-size: .96rem; font-weight: 620; }
+.setting input:not([type=checkbox]) { width: 96px; }
+select, input { padding: 8px 10px; max-width: 100%; }
+input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--accent); }
+.panel h2 { margin-bottom: 8px; }
+.setting select { max-width: 52%; }
+.day-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0; }
+.day-tabs button { min-width: 46px; padding: .5rem .75rem; }
+.day-tabs [aria-pressed=true] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.icon-button { display: inline-grid; place-items: center; min-width: 44px; padding: 6px; }
+.form-fields { display: grid; gap: 13px; margin: 16px 0; }
+.field { display: grid; gap: 5px; font-size: .88rem; font-weight: 650; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+dialog { width: min(455px, calc(100% - 24px)); max-height: 85dvh; padding: 22px; border: 1px solid var(--line); color: var(--ink); border-radius: 16px; background: var(--paper); }
+dialog::backdrop { background: #0c1a15a8; }
+dialog p { margin: 10px 0; }
+.error { color: var(--red); font-weight: 600; }
+#toast { position: fixed; z-index: 5; left: 50%; bottom: calc(85px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  border-radius: 11px; padding: 9px 16px; color: #f5fbf2; background: #213d32; font-size: .9rem; box-shadow: var(--shadow);
+  max-width: min(480px, 90%); width: max-content; pointer-events: none; }
+#toast:empty { display: none; }
+.empty p + p, .panel p + .actions { margin-top: 10px; }
+.policy { max-width: 680px; }
+.policy p { margin: 12px 0; }
+.policy h2 { margin-top: 24px; }
+@media (max-width: 720px) {
+  .today-grid, .subject-grid { grid-template-columns: 1fr; gap: 0; }
+  .subject-grid { gap: 10px; }
+  .wrap { width: calc(100% - 32px); }
+  main { padding-top: 23px; }
+  .hero { padding: 20px; }
+  .mast-inner { min-height: 59px; }
+  .campus span { display: none; }
+  .card, .panel { padding: 15px; }
+  .section-head { margin-top: 21px; }
+}
+@media (max-width: 370px) {
+  .wrap { width: calc(100% - 22px); }
+  .dial { width: 89px; }
+  .hero { padding: 15px; }
+  .mark { font-size: .8rem; }
+  .mark-row { gap: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button, a { transition: background-color .14s, border-color .14s; }
+}
+
+.undo { margin-top: 3px; border: 0; padding: 0 6px; min-height: 44px; background: transparent; color: var(--muted); text-decoration: underline; font-size: .8rem; }
+.date-control { position: relative; display: block; flex: none; }
+.date-control &gt; span { display: none; }
+.dial span { white-space: nowrap; }
+@media (max-width: 720px) {
+  .date-control &gt; span { display: flex; align-items: center; gap: 6px; padding: 10px; min-height: 46px;
+    border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-size: .86rem; font-weight: 650; border-radius: 9px; }
+  .date-control input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+  .date-control:focus-within { outline: 3px solid #749b40; outline-offset: 2px; }
+}
+</code></pre></details><details name="source"><summary><strong>app.js</strong><span>Register, calculations and controls</span></summary><pre><code>&quot;use strict&quot;;
+
+// All dates are local calendar dates. Period indices are 1-based, including after lunch.
+const COURSES = {
+  &quot;BSM-160&quot;: [&quot;Engineering Mathematics II&quot;, &quot;Mathematics II&quot;, &quot;#8266b5&quot;, &quot;math&quot;, [&quot;Lecture&quot;, &quot;Tutorial&quot;]],
+  &quot;BSM-181&quot;: [&quot;Engineering Physics&quot;, &quot;Engineering Physics&quot;, &quot;#3f9072&quot;, &quot;atom&quot;, [&quot;Lecture&quot;, &quot;Lab&quot;]],
+  &quot;BCS-160&quot;: [&quot;Introduction to C Programming&quot;, &quot;C Programming&quot;, &quot;#3489ac&quot;, &quot;code&quot;, [&quot;Lecture&quot;, &quot;Lab&quot;]],
+  &quot;BEE-159&quot;: [&quot;Basics of Electrical Machines &amp; Protective Equipment&quot;, &quot;Electrical Machines&quot;, &quot;#b06b29&quot;, &quot;bolt&quot;, [&quot;Lecture&quot;, &quot;Lab&quot;]],
+  &quot;BHS-151&quot;: [&quot;Universal Human Values&quot;, &quot;Human Values&quot;, &quot;#b45f7d&quot;, &quot;people&quot;, [&quot;Lecture&quot;, &quot;Tutorial&quot;]],
+  &quot;BEE-161&quot;: [&quot;Design Thinking in Electrical Systems&quot;, &quot;Design Thinking&quot;, &quot;#9f8140&quot;, &quot;bulb&quot;, [&quot;Lab&quot;]],
+  &quot;ECA-II&quot;: [&quot;Extra-Curricular Activities II&quot;, &quot;ECA-II&quot;, &quot;#598197&quot;, &quot;flag&quot;, [&quot;Activity&quot;]]
+};
+const DAYS = [&quot;Sunday&quot;, &quot;Monday&quot;, &quot;Tuesday&quot;, &quot;Wednesday&quot;, &quot;Thursday&quot;, &quot;Friday&quot;, &quot;Saturday&quot;];
+const PERIODS = [
+  [&quot;I&quot;, &quot;9:30&quot;, &quot;10:20&quot;], [&quot;II&quot;, &quot;10:20&quot;, &quot;11:10&quot;], [&quot;III&quot;, &quot;11:10&quot;, &quot;12:00&quot;],
+  [&quot;IV&quot;, &quot;12:00&quot;, &quot;12:50&quot;], [&quot;V&quot;, &quot;14:20&quot;, &quot;15:10&quot;], [&quot;VI&quot;, &quot;15:10&quot;, &quot;16:00&quot;],
+  [&quot;VII&quot;, &quot;16:00&quot;, &quot;16:50&quot;]
+];
+const STATUSES = [&quot;Present&quot;, &quot;Absent&quot;, &quot;Cancelled&quot;];
+const STATUS_ICONS = {Present: &quot;check&quot;, Absent: &quot;x&quot;, Cancelled: &quot;minus&quot;};
+const DEFAULTS = {target: 75, lab: &quot;P1&quot;, tutorial: &quot;T1&quot;, eca: false, labUnits: &quot;periods&quot;, split: false, theme: &quot;system&quot;};
+const SEED = [
+  [1,1,1,&quot;BSM-160&quot;], [1,2,2,&quot;BSM-181&quot;], [1,3,3,&quot;BSM-160&quot;,&quot;Tutorial&quot;,&quot;T1&quot;],
+  [1,4,4,&quot;BHS-151&quot;], [1,6,6,&quot;BHS-151&quot;,&quot;Tutorial&quot;,&quot;T2&quot;], [1,7,7,&quot;ECA-II&quot;,&quot;Activity&quot;],
+  [2,1,1,&quot;BSM-160&quot;], [2,2,2,&quot;BSM-181&quot;], [2,4,4,&quot;BCS-160&quot;], [2,7,7,&quot;ECA-II&quot;,&quot;Activity&quot;],
+  [3,1,2,&quot;BSM-181&quot;,&quot;Lab&quot;,&quot;P1&quot;], [3,3,3,&quot;BEE-159&quot;], [3,4,4,&quot;BCS-160&quot;], [3,5,5,&quot;BSM-181&quot;],
+  [4,1,4,&quot;BEE-159&quot;,&quot;Lab&quot;,&quot;P1&quot;], [4,1,2,&quot;BEE-161&quot;,&quot;Lab&quot;,&quot;P2&quot;], [4,3,4,&quot;BCS-160&quot;,&quot;Lab&quot;,&quot;P2&quot;],
+  [4,5,5,&quot;BSM-160&quot;], [4,6,7,&quot;BSM-181&quot;,&quot;Lab&quot;,&quot;P2&quot;],
+  [5,1,4,&quot;BEE-159&quot;,&quot;Lab&quot;,&quot;P2&quot;], [5,1,2,&quot;BEE-161&quot;,&quot;Lab&quot;,&quot;P1&quot;], [5,3,4,&quot;BCS-160&quot;,&quot;Lab&quot;,&quot;P1&quot;],
+  [5,5,5,&quot;BSM-160&quot;,&quot;Tutorial&quot;,&quot;T2&quot;], [5,6,6,&quot;BHS-151&quot;], [5,7,7,&quot;BHS-151&quot;,&quot;Tutorial&quot;,&quot;T1&quot;],
+  [6,1,1,&quot;BCS-160&quot;], [6,2,2,&quot;BHS-151&quot;], [6,3,3,&quot;BEE-159&quot;]
+];
+function fresh() {
+  return {
+    version: 1, settings: {...DEFAULTS}, starts: [], marks: [],
+    slots: SEED.map(([day, first, last, code, kind = &quot;Lecture&quot;, batch = &quot;All&quot;], i) =&gt;
+      ({id: &quot;s&quot; + (i + 1), day, first, last, code, kind, batch}))
+  };
+}
+function localDate(d = new Date()) {
+  return [String(d.getFullYear()).padStart(4, &quot;0&quot;), String(d.getMonth() + 1).padStart(2, &quot;0&quot;),
+    String(d.getDate()).padStart(2, &quot;0&quot;)].join(&quot;-&quot;);
+}
+function dayOf(s) { return new Date(s + &quot;T12:00:00&quot;).getDay(); }
+function isDate(s) {
+  return typeof s === &quot;string&quot; &amp;&amp; /^\d{4}-\d\d-\d\d$/.test(s) &amp;&amp; s &gt;= &quot;0001-01-01&quot; &amp;&amp;
+    localDate(new Date(s + &quot;T12:00:00&quot;)) === s;
+}
+function dateLabel(s, options = {weekday: &quot;long&quot;, day: &quot;numeric&quot;, month: &quot;long&quot;, year: &quot;numeric&quot;}) {
+  return new Date(s + &quot;T12:00:00&quot;).toLocaleDateString(&quot;en-IN&quot;, options);
+}
+function groups(kind) {
+  if (kind === &quot;Lab&quot;) return [&quot;All&quot;, &quot;P1&quot;, &quot;P2&quot;];
+  if (kind === &quot;Tutorial&quot;) return [&quot;All&quot;, &quot;T1&quot;, &quot;T2&quot;];
+  return [&quot;All&quot;];
+}
+function check(ok, message) { if (!ok) throw new Error(message); }
+function integer(n, lo, hi) { return Number.isInteger(n) &amp;&amp; n &gt;= lo &amp;&amp; n &lt;= hi; }
+function validSlot(v) {
+  return v &amp;&amp; typeof v.id === &quot;string&quot; &amp;&amp; /^[a-zA-Z0-9_-]{1,64}$/.test(v.id) &amp;&amp;
+    integer(v.day, 0, 6) &amp;&amp; integer(v.first, 1, 7) &amp;&amp; integer(v.last, v.first, 7) &amp;&amp;
+    typeof v.code === &quot;string&quot; &amp;&amp; Object.hasOwn(COURSES, v.code) &amp;&amp; COURSES[v.code][4].includes(v.kind) &amp;&amp; groups(v.kind).includes(v.batch);
+}
+function unique(list, key) {
+  return new Set(list.map(key)).size === list.length;
+}
+function validate(s) {
+  check(s &amp;&amp; s.version === 1 &amp;&amp; s.settings &amp;&amp; Array.isArray(s.slots) &amp;&amp;
+    Array.isArray(s.starts) &amp;&amp; Array.isArray(s.marks), &quot;This file is not a version 1 Attendance Tracker backup.&quot;);
+  const f = s.settings;
+  check(typeof f.target === &quot;number&quot; &amp;&amp; f.target &gt;= 0.01 &amp;&amp; f.target &lt;= 100 &amp;&amp;
+    Math.round(f.target * 100) / 100 === f.target &amp;&amp; [&quot;P1&quot;,&quot;P2&quot;].includes(f.lab) &amp;&amp;
+    [&quot;T1&quot;,&quot;T2&quot;].includes(f.tutorial) &amp;&amp; typeof f.eca === &quot;boolean&quot; &amp;&amp; typeof f.split === &quot;boolean&quot; &amp;&amp;
+    [&quot;periods&quot;,&quot;session&quot;].includes(f.labUnits) &amp;&amp; [&quot;system&quot;,&quot;dark&quot;,&quot;light&quot;].includes(f.theme), &quot;Invalid settings.&quot;);
+  check(s.slots.every(x =&gt; validSlot(x) &amp;&amp; x.date === undefined &amp;&amp; x.status === undefined) &amp;&amp; unique(s.slots, x =&gt; x.id), &quot;Invalid or duplicate timetable class.&quot;);
+  check(s.starts.every(x =&gt; x &amp;&amp; typeof x.code === &quot;string&quot; &amp;&amp; Object.hasOwn(COURSES, x.code) &amp;&amp;
+    (x.kind === &quot;Unassigned&quot; || COURSES[x.code][4].includes(x.kind)) &amp;&amp;
+    integer(x.t, 0, 1000000) &amp;&amp; integer(x.p, 0, x.t)) &amp;&amp;
+    unique(s.starts, x =&gt; x.code + &quot;/&quot; + x.kind), &quot;Invalid or duplicate starting count.&quot;);
+  check(s.marks.every(x =&gt; validSlot(x) &amp;&amp; isDate(x.date) &amp;&amp; dayOf(x.date) === x.day &amp;&amp;
+    STATUSES.includes(x.status)) &amp;&amp; unique(s.marks, x =&gt; x.date + &quot;/&quot; + x.id), &quot;Invalid or duplicate attendance mark.&quot;);
+  return s;
+}
+// Integer basis points preserve every threshold. The status always uses the unrounded counts.
+function standing(p, t, target) {
+  if (!t) return {pct: &quot;—&quot;, value: 0, tone: &quot;neutral&quot;, message: &quot;No classes counted yet&quot;};
+  const value = 100 * p / t;
+  const pct = Number(value.toFixed(1)) + &quot;%&quot;;
+  const basis = Math.round(target * 100);
+  const margin = 10000 * p - basis * t;
+  if (margin &gt;= 0) {
+    const n = Math.floor(margin / basis);
+    return {pct, value, tone: n ? &quot;good&quot; : &quot;warn&quot;, message: `You can skip ${n} more ${n === 1 ? &quot;class&quot; : &quot;classes&quot;}`};
+  }
+  if (basis === 10000) return {pct, value, tone: &quot;bad&quot;, message: &quot;100% is unreachable with a recorded absence&quot;};
+  const n = Math.ceil(-margin / (10000 - basis));
+  return {pct, value, tone: &quot;bad&quot;, message: `Attend the next ${n} ${n === 1 ? &quot;class&quot; : &quot;classes&quot;} in a row`};
+}
+function units(x, settings) {
+  return x.kind === &quot;Lab&quot; &amp;&amp; settings.labUnits === &quot;periods&quot; ? x.last - x.first + 1 : 1;
+}
+function inBatch(x, f) {
+  return (x.code !== &quot;ECA-II&quot; || f.eca) &amp;&amp; [&quot;All&quot;, f.lab, f.tutorial].includes(x.batch);
+}
+function onDate(s, date) {
+  const slots = new Map(s.slots.filter(x =&gt; x.day === dayOf(date)).map(x =&gt; [x.id, x]));
+  for (const x of s.marks) if (x.date === date) slots.set(x.id, x);
+  return [...slots.values()].filter(x =&gt; inBatch(x, s.settings)).sort(byPeriod);
+}
+function byPeriod(a, b) { return a.first - b.first || b.last - a.last || a.code.localeCompare(b.code); }
+function totals(s, code, kind) {
+  const include = x =&gt; (s.settings.eca || x.code !== &quot;ECA-II&quot;) &amp;&amp; (!code || x.code === code) &amp;&amp; (!kind || x.kind === kind);
+  let p = 0, t = 0;
+  for (const x of s.starts) if (include(x)) { p += x.p; t += x.t; }
+  for (const x of s.marks) if (include(x) &amp;&amp; x.status !== &quot;Cancelled&quot;) {
+    const n = units(x, s.settings);
+    t += n;
+    if (x.status === &quot;Present&quot;) p += n;
+  }
+  return {p, t, ...standing(p, t, s.settings.target)};
+}
+function overlap(a, b) {
+  if (a.day !== b.day || a.last &lt; b.first || b.last &lt; a.first) return false;
+  return !(a.batch !== &quot;All&quot; &amp;&amp; b.batch !== &quot;All&quot; &amp;&amp; a.batch[0] === b.batch[0] &amp;&amp; a.batch !== b.batch);
+}
+
+// Each installation path on a GitHub Pages origin gets its own register.
+const KEY = &quot;attendance-tracker:v1:&quot; + new URL(&quot;./&quot;, location.href).pathname;
+const main = document.querySelector(&quot;#main&quot;);
+const dialog = document.querySelector(&quot;#dialog&quot;);
+const nav = document.querySelector(&quot;#nav&quot;);
+const systemDark = matchMedia(&quot;(prefers-color-scheme: dark)&quot;);
+let selectedDate = localDate(), lastToday = selectedDate, tableDay = dayOf(selectedDate);
+let offlineState = &quot;Checking offline storage…&quot;, locked = &quot;&quot;, state = fresh(), timer;
+function readState() {
+  const raw = localStorage.getItem(KEY);
+  return raw === null ? fresh() : validate(JSON.parse(raw));
+}
+function reload() {
+  try { state = readState(); locked = &quot;&quot;; }
+  catch { locked = &quot;Your saved register could not be opened. Download a recovery copy or reset the register.&quot;; }
+}
+const paths = {
+  today: &#x27;&lt;rect x=&quot;3&quot; y=&quot;5&quot; width=&quot;18&quot; height=&quot;16&quot; rx=&quot;3&quot;/&gt;&lt;path d=&quot;M7 3v5m10-5v5M3 11h18m-13 5 2 2 5-5&quot;/&gt;&#x27;,
+  subjects: &#x27;&lt;path d=&quot;M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14&quot;/&gt;&#x27;,
+  timetable: &#x27;&lt;rect x=&quot;3&quot; y=&quot;4&quot; width=&quot;18&quot; height=&quot;16&quot; rx=&quot;2&quot;/&gt;&lt;path d=&quot;M3 10h18M9 4v16m-6-5h18&quot;/&gt;&#x27;,
+  settings: &#x27;&lt;path d=&quot;M3 7h7m4 0h7M3 17h11m4 0h3&quot;/&gt;&lt;circle cx=&quot;12&quot; cy=&quot;7&quot; r=&quot;2&quot;/&gt;&lt;circle cx=&quot;16&quot; cy=&quot;17&quot; r=&quot;2&quot;/&gt;&#x27;,
+  check: &#x27;&lt;path d=&quot;m5 12 4 4L19 6&quot;/&gt;&#x27;, x: &#x27;&lt;path d=&quot;m6 6 12 12M18 6 6 18&quot;/&gt;&#x27;,
+  minus: &#x27;&lt;path d=&quot;M5 12h14&quot;/&gt;&#x27;, right: &#x27;&lt;path d=&quot;m9 5 7 7-7 7&quot;/&gt;&#x27;,
+  left: &#x27;&lt;path d=&quot;m15 5-7 7 7 7&quot;/&gt;&#x27;, plus: &#x27;&lt;path d=&quot;M12 5v14M5 12h14&quot;/&gt;&#x27;,
+  edit: &#x27;&lt;path d=&quot;m4 16 11-11 4 4L8 20l-5 1zM13 7l4 4&quot;/&gt;&#x27;,
+  trash: &#x27;&lt;path d=&quot;M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7&quot;/&gt;&#x27;,
+  chart: &#x27;&lt;path d=&quot;M4 19h16M6 15v-4m6 4V7m6 8V4&quot;/&gt;&#x27;,
+  math: &#x27;&lt;path d=&quot;M18 5H6l7 7-7 7h12&quot;/&gt;&#x27;,
+  atom: &#x27;&lt;ellipse cx=&quot;12&quot; cy=&quot;12&quot; rx=&quot;10&quot; ry=&quot;4&quot; transform=&quot;rotate(38 12 12)&quot;/&gt;&lt;ellipse cx=&quot;12&quot; cy=&quot;12&quot; rx=&quot;10&quot; ry=&quot;4&quot; transform=&quot;rotate(-38 12 12)&quot;/&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;.8&quot;/&gt;&#x27;,
+  code: &#x27;&lt;path d=&quot;m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16&quot;/&gt;&#x27;,
+  bolt: &#x27;&lt;path d=&quot;m13 2-9 12h7l-1 8 10-13h-8z&quot;/&gt;&#x27;,
+  people: &#x27;&lt;circle cx=&quot;9&quot; cy=&quot;8&quot; r=&quot;3&quot;/&gt;&lt;path d=&quot;M3 20v-2a6 6 0 0 1 12 0v2m0-15a3 3 0 0 1 0 6m1 3q5 0 5 6&quot;/&gt;&#x27;,
+  bulb: &#x27;&lt;path d=&quot;M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM9 20h6&quot;/&gt;&#x27;,
+  flag: &#x27;&lt;path d=&quot;M5 21V3q4-2 7 1t7 0v9q-4 2-7-1t-7 0&quot;/&gt;&#x27;
+};
+function icon(name) {
+  return `&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.7&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;${paths[name]}&lt;/svg&gt;`;
+}
+function esc(value) {
+  return String(value).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g, ch =&gt; ({&quot;&amp;&quot;:&quot;&amp;amp;&quot;, &quot;&lt;&quot;:&quot;&amp;lt;&quot;, &quot;&gt;&quot;:&quot;&amp;gt;&quot;, &#x27;&quot;&#x27;:&quot;&amp;quot;&quot;, &quot;&#x27;&quot;:&quot;&amp;#39;&quot;})[ch]);
+}
+function notify(msg) {
+  clearTimeout(timer);
+  const t = document.querySelector(&quot;#toast&quot;);
+  t.textContent = msg;
+  timer = setTimeout(() =&gt; { t.textContent = &quot;&quot;; }, 3200);
+}
+function theme() {
+  const f = state.settings.theme;
+  document.documentElement.dataset.theme = (f === &quot;system&quot; ? systemDark.matches : f === &quot;dark&quot;) ? &quot;dark&quot; : &quot;light&quot;;
+}
+function options(values, selected) {
+  return values.map(item =&gt; {
+    const [v, label] = Array.isArray(item) ? item : [item, item];
+    return `&lt;option value=&quot;${esc(v)}&quot; ${v === selected ? &quot;selected&quot; : &quot;&quot;}&gt;${esc(label)}&lt;/option&gt;`;
+  }).join(&quot;&quot;);
+}
+function periodText(x) {
+  const a = PERIODS[x.first-1], b = PERIODS[x.last-1];
+  return `${a[0]}${x.first === x.last ? &quot;&quot; : &quot;–&quot; + b[0]} · ${a[1]}–${b[2]}`;
+}
+function subjectStyle(code) { return `style=&quot;--subject:${COURSES[code][2]}&quot;`; }
+function ident(code) { return `&lt;span class=&quot;swatch&quot;&gt;&lt;/span&gt;&lt;span class=&quot;code&quot;&gt;${code}&lt;/span&gt;`; }
+function screenHead(title, blurb, action = &quot;&quot;) {
+  return `&lt;div class=&quot;page-head split&quot;&gt;&lt;div&gt;&lt;p class=&quot;eyebrow&quot;&gt;Electrical Engineering · Sem II · Sec B&lt;/p&gt;
+    &lt;h1&gt;${title}&lt;/h1&gt;&lt;p class=&quot;sub&quot;&gt;${blurb}&lt;/p&gt;&lt;/div&gt;${action}&lt;/div&gt;`;
+}
+function fullStats(a) { return `&lt;span class=&quot;signal ${a.tone}&quot;&gt;${a.message}&lt;/span&gt;`; }
+function gauge(a) {
+  const target = state.settings.target;
+  function pt(v, r) {
+    const angle = Math.PI * (1 - v/100);
+    return [85 + r * Math.cos(angle), 80 - r * Math.sin(angle)];
+  }
+  function tick(v, inner, outer, color, weight) {
+    const [x,y] = pt(v,inner), [u,w] = pt(v,outer);
+    return `&lt;path d=&quot;M${x} ${y}L${u} ${w}&quot; stroke=&quot;${color}&quot; stroke-width=&quot;${weight}&quot;/&gt;`;
+  }
+  const ticks = Array.from({length:21}, (_,i) =&gt; tick(i*5, 48, i%5 ? 51 : 54, &quot;#83a798&quot;, 1)).join(&quot;&quot;);
+  return `&lt;div class=&quot;dial&quot;&gt;&lt;svg viewBox=&quot;0 0 170 91&quot; aria-hidden=&quot;true&quot;&gt;${ticks}
+    &lt;path d=&quot;M20 80a65 65 0 0 1 130 0&quot; fill=&quot;none&quot; stroke=&quot;#3b6253&quot; stroke-width=&quot;10&quot; stroke-linecap=&quot;round&quot;/&gt;
+    ${a.value ? `&lt;path d=&quot;M20 80a65 65 0 0 1 130 0&quot; pathLength=&quot;100&quot; stroke-dasharray=&quot;${a.value} 100&quot; fill=&quot;none&quot; stroke=&quot;#c1ea9a&quot; stroke-width=&quot;10&quot; stroke-linecap=&quot;round&quot;/&gt;` : &quot;&quot;}
+    ${tick(target,58,74,&quot;#f3efd1&quot;,2.4)}
+    &lt;circle cx=&quot;85&quot; cy=&quot;80&quot; r=&quot;4&quot; fill=&quot;#c1ea9a&quot;/&gt;
+    ${a.t ? tick(a.value,0,42,&quot;#c1ea9a&quot;,2.4) : &quot;&quot;}&lt;/svg&gt;&lt;span&gt;${target}% target&lt;/span&gt;&lt;/div&gt;`;
+}
+function hero(a) {
+  return `&lt;section class=&quot;hero&quot; aria-label=&quot;Overall attendance&quot;&gt;&lt;div&gt;&lt;p class=&quot;hero-label&quot;&gt;${icon(&quot;chart&quot;)} Overall attendance&lt;/p&gt;
+    &lt;p class=&quot;big-number&quot;&gt;${a.pct}&lt;/p&gt;&lt;p class=&quot;hero-note&quot;&gt;${a.p} attended / ${a.t} held&lt;/p&gt;&lt;/div&gt;${gauge(a)}&lt;/section&gt;`;
+}
+function visibleCodes() { return Object.keys(COURSES).filter(c =&gt; state.settings.eca || c !== &quot;ECA-II&quot;); }
+function subjectRows() {
+  return visibleCodes().map(code =&gt; {
+    const a = totals(state, code), c = COURSES[code];
+    return `&lt;button type=&quot;button&quot; class=&quot;summary-row&quot; data-go=&quot;#subject/${code}&quot; ${subjectStyle(code)}&gt;
+      &lt;span class=&quot;subject-tile&quot;&gt;${icon(c[3])}&lt;/span&gt;&lt;span class=&quot;summary-text&quot;&gt;&lt;strong&gt;${c[1]}&lt;/strong&gt;
+      &lt;small&gt;${a.t ? a.message : code}&lt;/small&gt;&lt;/span&gt;&lt;span class=&quot;pct&quot;&gt;${a.pct}&lt;/span&gt;&lt;/button&gt;`;
+  }).join(&quot;&quot;);
+}
+function classCard(x) {
+  return `&lt;article class=&quot;card&quot; ${subjectStyle(x.code)}&gt;&lt;div class=&quot;split card-head&quot;&gt;&lt;div&gt;
+    &lt;div class=&quot;ident&quot;&gt;${ident(x.code)} &lt;span class=&quot;time-label&quot;&gt;· ${x.kind} · ${x.batch}&lt;/span&gt;&lt;/div&gt;
+    &lt;h3&gt;${COURSES[x.code][0]}&lt;/h3&gt;&lt;p class=&quot;time-label&quot;&gt;${periodText(x)}&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;div class=&quot;mark-row&quot; role=&quot;group&quot; aria-label=&quot;Mark ${x.code}, period ${PERIODS[x.first-1][0]}&quot;&gt;
+      ${STATUSES.map(s =&gt; `&lt;button class=&quot;mark&quot; data-mark=&quot;${x.id}&quot; data-status=&quot;${s}&quot; aria-pressed=&quot;${x.status === s}&quot;&gt;${icon(STATUS_ICONS[s])} ${s}&lt;/button&gt;`).join(&quot;&quot;)}
+    &lt;/div&gt;${x.status ? `&lt;button class=&quot;undo&quot; data-undo=&quot;${x.id}&quot;&gt;Undo mark&lt;/button&gt;` : &quot;&quot;}&lt;/article&gt;`;
+}
+function todayView() {
+  const rows = onDate(state, selectedDate), marked = rows.filter(x =&gt; x.status).length;
+  const picker = `&lt;label class=&quot;date-control&quot;&gt;&lt;span aria-hidden=&quot;true&quot;&gt;${icon(&quot;today&quot;)} Date&lt;/span&gt;&lt;input class=&quot;selected-date&quot; type=&quot;date&quot; id=&quot;date&quot; min=&quot;0001-01-01&quot; max=&quot;${localDate()}&quot; value=&quot;${selectedDate}&quot; aria-label=&quot;Select register date&quot;&gt;&lt;/label&gt;`;
+  return `&lt;div class=&quot;page-head&quot;&gt;&lt;p class=&quot;eyebrow&quot;&gt;Electrical Engineering · Sem II · Sec B&lt;/p&gt;&lt;div class=&quot;split&quot;&gt;&lt;div&gt;
+    &lt;h1&gt;${selectedDate === localDate() ? &quot;Today&quot; : &quot;Past register&quot;}&lt;/h1&gt;&lt;p class=&quot;sub&quot;&gt;${dateLabel(selectedDate)}&lt;/p&gt;&lt;/div&gt;${picker}&lt;/div&gt;&lt;/div&gt;` +
+    hero(totals(state)) + `&lt;div class=&quot;today-grid&quot;&gt;&lt;section&gt;&lt;div class=&quot;section-head split&quot;&gt;&lt;h2&gt;Class register&lt;/h2&gt;
+    &lt;span class=&quot;count&quot;&gt;${marked}/${rows.length} marked&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;stack&quot;&gt;${rows.map(classCard).join(&quot;&quot;) || &#x27;&lt;div class=&quot;empty&quot;&gt;&lt;h3&gt;No classes scheduled&lt;/h3&gt;&lt;p class=&quot;sub&quot;&gt;Pick another date or add a class in Timetable.&lt;/p&gt;&lt;/div&gt;&#x27;}&lt;/div&gt;&lt;/section&gt;
+    &lt;aside&gt;&lt;div class=&quot;section-head split&quot;&gt;&lt;h2&gt;Subject overview&lt;/h2&gt;&lt;a class=&quot;small-link&quot; href=&quot;#subjects&quot;&gt;View all ${icon(&quot;right&quot;)}&lt;/a&gt;&lt;/div&gt;
+    &lt;div class=&quot;subject-box&quot;&gt;${subjectRows()}&lt;/div&gt;&lt;/aside&gt;&lt;/div&gt;`;
+}
+function groupKinds(code) {
+  if (!state.settings.split) return [&quot;&quot;];
+  const kinds = [...COURSES[code][4]];
+  if (state.starts.some(x =&gt; x.code === code &amp;&amp; x.kind === &quot;Unassigned&quot; &amp;&amp; x.t)) kinds.push(&quot;Unassigned&quot;);
+  return kinds;
+}
+function progress(a) { return `&lt;div class=&quot;bar&quot; aria-hidden=&quot;true&quot;&gt;&lt;i style=&quot;--value:${a.value}%&quot;&gt;&lt;/i&gt;&lt;/div&gt;`; }
+function subjectCard(code, kind) {
+  const a = totals(state, code, kind), name = COURSES[code][0];
+  return `&lt;button class=&quot;card subject-card&quot; ${subjectStyle(code)} data-go=&quot;#subject/${code}${kind ? &quot;/&quot; + kind : &quot;&quot;}&quot;&gt;
+    &lt;span class=&quot;ident&quot;&gt;${ident(code)}${kind ? &quot; · &quot; + kind : &quot;&quot;}&lt;/span&gt;&lt;span class=&quot;split&quot;&gt;&lt;strong&gt;${name}&lt;/strong&gt;
+    &lt;span class=&quot;pct&quot;&gt;${a.pct}&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;meta&quot;&gt;${a.p} attended / ${a.t} held&lt;/span&gt;
+    ${progress(a)}${fullStats(a)}&lt;/button&gt;`;
+}
+function subjectsView() {
+  const cards = visibleCodes().flatMap(c =&gt; groupKinds(c).map(k =&gt; subjectCard(c,k)));
+  return screenHead(&quot;Subjects&quot;, &quot;Open a subject to see its history and set starting counts.&quot;) + hero(totals(state)) +
+    `&lt;div class=&quot;section-head split&quot;&gt;&lt;h2&gt;Subject attendance&lt;/h2&gt;&lt;span class=&quot;count&quot;&gt;${state.settings.target}% target&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;subject-grid&quot;&gt;${cards.join(&quot;&quot;)}&lt;/div&gt;`;
+}
+function iconButton(action, label, imageName) {
+  return `&lt;button class=&quot;icon-button&quot; ${action} aria-label=&quot;${esc(label)}&quot; title=&quot;${esc(label)}&quot;&gt;${icon(imageName)}&lt;/button&gt;`;
+}
+function recordRow(x) {
+  return `&lt;div class=&quot;history-row split&quot;&gt;&lt;div&gt;&lt;strong&gt;${dateLabel(x.date,{day:&quot;numeric&quot;,month:&quot;short&quot;,year:&quot;numeric&quot;})}&lt;/strong&gt;
+    &lt;p class=&quot;meta&quot;&gt;${x.kind} · ${x.batch} · ${periodText(x)}&lt;/p&gt;&lt;p class=&quot;meta&quot;&gt;${x.status} · ${x.status === &quot;Cancelled&quot; ? 0 : units(x,state.settings)} counted&lt;/p&gt;&lt;/div&gt;
+    &lt;div class=&quot;actions&quot;&gt;${iconButton(`data-record=&quot;${x.date}/${x.id}&quot;`,&quot;Edit mark&quot;,&quot;edit&quot;)}
+    ${iconButton(`data-erase=&quot;${x.date}/${x.id}&quot;`,&quot;Delete mark&quot;,&quot;trash&quot;)}&lt;/div&gt;&lt;/div&gt;`;
+}
+function detail(code, kind = &quot;&quot;) {
+  const a = totals(state,code,kind), history = state.marks.filter(x =&gt; x.code === code &amp;&amp; (!kind || kind === x.kind))
+    .sort((x,y) =&gt; y.date.localeCompare(x.date) || byPeriod(x,y));
+  const starts = state.starts.filter(x =&gt; x.code === code &amp;&amp; (!kind || x.kind === kind));
+  return `&lt;a class=&quot;small-link&quot; href=&quot;#subjects&quot;&gt;${icon(&quot;left&quot;)} Subjects&lt;/a&gt;&lt;div class=&quot;detail-head page-head&quot;&gt;&lt;p class=&quot;eyebrow&quot;&gt;${code} · ${kind || &quot;All class types&quot;}&lt;/p&gt;
+    &lt;h1&gt;${COURSES[code][0]}&lt;/h1&gt;&lt;/div&gt;&lt;div class=&quot;group stack&quot;&gt;&lt;section class=&quot;panel&quot; ${subjectStyle(code)}&gt;
+    &lt;div class=&quot;split&quot;&gt;&lt;h2&gt;${a.pct}&lt;/h2&gt;&lt;span class=&quot;meta&quot;&gt;${a.p} attended / ${a.t} held&lt;/span&gt;&lt;/div&gt;${progress(a)}${fullStats(a)}&lt;/section&gt;
+    &lt;section class=&quot;panel&quot;&gt;&lt;div class=&quot;split&quot;&gt;&lt;h2&gt;Starting counts&lt;/h2&gt;&lt;button data-start=&quot;${code}&quot; data-kind=&quot;${kind}&quot;&gt;Edit&lt;/button&gt;&lt;/div&gt;
+    &lt;p class=&quot;meta&quot;&gt;${starts.length ? starts.map(x =&gt; `${x.kind}: ${x.p} attended / ${x.t} held`).join(&quot; · &quot;) : &quot;0 attended / 0 held&quot;}&lt;/p&gt;&lt;/section&gt;
+    &lt;section&gt;&lt;div class=&quot;section-head split&quot;&gt;&lt;h2&gt;Class history&lt;/h2&gt;&lt;span class=&quot;count&quot;&gt;${history.length} marks&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;panel&quot;&gt;${history.map(recordRow).join(&quot;&quot;) || &#x27;&lt;p class=&quot;meta&quot;&gt;Your dated marks will appear here.&lt;/p&gt;&#x27;}&lt;/div&gt;&lt;/section&gt;&lt;/div&gt;`;
+}
+function timetableView() {
+  const rows = state.slots.filter(x =&gt; x.day === tableDay).sort(byPeriod);
+  return screenHead(&quot;Timetable&quot;,&quot;Weekly classes for all batches.&quot;,&#x27;&lt;button class=&quot;primary&quot; data-add&gt;+ Add class&lt;/button&gt;&#x27;) +
+    `&lt;div class=&quot;group&quot;&gt;&lt;div class=&quot;day-tabs&quot; aria-label=&quot;Day of week&quot;&gt;${[1,2,3,4,5,6,0].map(i =&gt;
+      `&lt;button aria-pressed=&quot;${tableDay === i}&quot; data-day=&quot;${i}&quot;&gt;${DAYS[i].slice(0,3)}&lt;/button&gt;`).join(&quot;&quot;)}&lt;/div&gt;
+    &lt;div class=&quot;section-head split&quot;&gt;&lt;h2&gt;${DAYS[tableDay]}&lt;/h2&gt;&lt;span class=&quot;count&quot;&gt;${rows.length} scheduled&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;stack&quot;&gt;${rows.map(x =&gt;
+      `&lt;article class=&quot;card split&quot; ${subjectStyle(x.code)}&gt;&lt;div&gt;&lt;div class=&quot;ident&quot;&gt;${ident(x.code)} · ${x.kind} · ${x.batch}&lt;/div&gt;
+      &lt;h3&gt;${COURSES[x.code][0]}&lt;/h3&gt;&lt;p class=&quot;meta&quot;&gt;${periodText(x)}&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;actions&quot;&gt;
+      ${iconButton(`data-slot=&quot;${x.id}&quot;`,&quot;Edit class&quot;,&quot;edit&quot;)}${iconButton(`data-remove=&quot;${x.id}&quot;`,&quot;Remove class&quot;,&quot;trash&quot;)}&lt;/div&gt;&lt;/article&gt;`).join(&quot;&quot;) ||
+      &#x27;&lt;div class=&quot;empty&quot;&gt;&lt;p&gt;No classes scheduled.&lt;/p&gt;&lt;/div&gt;&#x27;}&lt;/div&gt;&lt;/div&gt;`;
+}
+function setting(key,label,choices) {
+  return `&lt;div class=&quot;setting&quot;&gt;&lt;label for=&quot;f-${key}&quot;&gt;${label}&lt;/label&gt;&lt;select id=&quot;f-${key}&quot; data-setting=&quot;${key}&quot;&gt;
+    ${options(choices,state.settings[key])}&lt;/select&gt;&lt;/div&gt;`;
+}
+function settingsView() {
+  const f = state.settings;
+  return screenHead(&quot;Settings&quot;,&quot;Personalise your register and manage your backup.&quot;) + `&lt;div class=&quot;group stack&quot;&gt;&lt;section class=&quot;panel&quot;&gt;&lt;h2&gt;Attendance&lt;/h2&gt;
+    &lt;form id=&quot;target-form&quot; class=&quot;setting&quot;&gt;&lt;label for=&quot;target&quot;&gt;Target percentage&lt;/label&gt;&lt;div class=&quot;row&quot;&gt;&lt;input id=&quot;target&quot; type=&quot;number&quot; min=&quot;0.01&quot; max=&quot;100&quot; step=&quot;0.01&quot; required value=&quot;${f.target}&quot;&gt;&lt;button&gt;Save&lt;/button&gt;&lt;/div&gt;&lt;/form&gt;
+    ${setting(&quot;lab&quot;,&quot;My lab batch&quot;,[&quot;P1&quot;,&quot;P2&quot;])}${setting(&quot;tutorial&quot;,&quot;My tutorial batch&quot;,[&quot;T1&quot;,&quot;T2&quot;])}
+    &lt;label class=&quot;setting&quot;&gt;Track ECA-II&lt;input data-setting=&quot;eca&quot; type=&quot;checkbox&quot; ${f.eca ? &quot;checked&quot; : &quot;&quot;}&gt;&lt;/label&gt;
+    ${setting(&quot;labUnits&quot;,&quot;Lab counting&quot;,[[&quot;periods&quot;,&quot;Number of periods&quot;],[&quot;session&quot;,&quot;One per lab&quot;]])}
+    ${setting(&quot;split&quot;,&quot;Subject percentages&quot;,[[false,&quot;Combined&quot;],[true,&quot;Separate by type&quot;]])}
+    &lt;p class=&quot;meta&quot;&gt;Lab counting applies to dated marks. Starting counts use the attendance units you enter.&lt;/p&gt;&lt;/section&gt;
+    &lt;section class=&quot;panel&quot;&gt;&lt;h2&gt;Appearance &amp;amp; offline&lt;/h2&gt;${setting(&quot;theme&quot;,&quot;Theme&quot;,[[&quot;system&quot;,&quot;Phone theme&quot;],[&quot;light&quot;,&quot;Light&quot;],[&quot;dark&quot;,&quot;Dark&quot;]])}
+    &lt;div class=&quot;setting&quot;&gt;&lt;strong&gt;Offline access&lt;/strong&gt;&lt;span id=&quot;offline&quot; class=&quot;meta&quot; role=&quot;status&quot;&gt;${esc(offlineState)}&lt;/span&gt;&lt;/div&gt;&lt;/section&gt;
+    &lt;section class=&quot;panel&quot;&gt;&lt;h2&gt;Backup &amp;amp; restore&lt;/h2&gt;&lt;p class=&quot;meta&quot;&gt;A JSON backup includes all marks, starting counts, timetable and settings.&lt;/p&gt;
+    &lt;div class=&quot;actions&quot;&gt;&lt;button data-export&gt;Export JSON&lt;/button&gt;&lt;button data-import&gt;Import JSON&lt;/button&gt;&lt;/div&gt;
+    &lt;input type=&quot;file&quot; id=&quot;file&quot; accept=&quot;.json,application/json&quot; hidden&gt;&lt;/section&gt;
+    &lt;section class=&quot;panel&quot;&gt;&lt;h2&gt;Reset register&lt;/h2&gt;&lt;p class=&quot;meta&quot;&gt;Erase saved marks and restore the original timetable and settings.&lt;/p&gt;
+    &lt;div class=&quot;actions&quot;&gt;&lt;button class=&quot;danger&quot; data-reset&gt;Reset all data&lt;/button&gt;&lt;/div&gt;&lt;/section&gt;
+    &lt;a class=&quot;small-link&quot; href=&quot;./privacy-policy.html&quot;&gt;Privacy policy ${icon(&quot;right&quot;)}&lt;/a&gt;&lt;/div&gt;`;
+}
+const TABS = [&quot;Today&quot;,&quot;Subjects&quot;,&quot;Timetable&quot;,&quot;Settings&quot;];
+function render() {
+  theme();
+  const [route,code,kind] = location.hash.slice(1).split(&quot;/&quot;);
+  const sub = route === &quot;subject&quot; &amp;&amp; visibleCodes().includes(code) &amp;&amp;
+    (!kind || [...COURSES[code][4],&quot;Unassigned&quot;].includes(kind));
+  const tab = sub ? &quot;subjects&quot; : TABS.map(x =&gt; x.toLowerCase()).includes(route) ? route : &quot;today&quot;;
+  nav.innerHTML = TABS.map(x =&gt; `&lt;a class=&quot;nav-link&quot; href=&quot;#${x.toLowerCase()}&quot; ${x.toLowerCase() === tab ? &#x27;aria-current=&quot;page&quot;&#x27; : &quot;&quot;}&gt;
+    ${icon(x.toLowerCase())}${x}&lt;/a&gt;`).join(&quot;&quot;);
+  if (locked) {
+    main.innerHTML = `&lt;h1&gt;Register recovery&lt;/h1&gt;&lt;p class=&quot;sub&quot;&gt;${locked}&lt;/p&gt;&lt;div class=&quot;actions&quot;&gt;&lt;button data-raw&gt;Download saved copy&lt;/button&gt;
+      &lt;button class=&quot;danger&quot; data-reset&gt;Reset all data&lt;/button&gt;&lt;/div&gt;`;
+    return;
+  }
+  const views = {today:todayView, subjects:subjectsView, timetable:timetableView, settings:settingsView};
+  main.innerHTML = sub ? detail(code,kind) : views[tab]();
+  document.title = (sub ? COURSES[code][1] : tab[0].toUpperCase() + tab.slice(1)) + &quot; · Attendance Tracker&quot;;
+}
+
+function openDialog(title, content) {
+  if (dialog.open) dialog.close();
+  dialog.innerHTML = `&lt;div class=&quot;split&quot;&gt;&lt;h2 id=&quot;dialog-title&quot;&gt;${esc(title)}&lt;/h2&gt;
+    ${iconButton(&quot;data-close&quot;,&quot;Close&quot;,&quot;x&quot;)}&lt;/div&gt;${content}&lt;p role=&quot;alert&quot; class=&quot;error&quot; id=&quot;dialog-error&quot;&gt;&lt;/p&gt;`;
+  dialog.showModal();
+}
+function formDialog(title, fields, onSave, label = &quot;Save&quot;, danger = false) {
+  openDialog(title, `&lt;form id=&quot;editor&quot;&gt;${fields}&lt;div class=&quot;actions&quot;&gt;
+    &lt;button class=&quot;${danger ? &quot;danger&quot; : &quot;primary&quot;}&quot; type=&quot;submit&quot;&gt;${esc(label)}&lt;/button&gt;
+    &lt;button type=&quot;button&quot; data-close&gt;Cancel&lt;/button&gt;&lt;/div&gt;&lt;/form&gt;`);
+  const form = dialog.querySelector(&quot;form&quot;);
+  form.onsubmit = async e =&gt; {
+    e.preventDefault();
+    const submit = form.querySelector(&quot;[type=submit]&quot;);
+    submit.disabled = true;
+    try { await onSave(new FormData(form)); dialog.close(); }
+    catch (err) { dialog.querySelector(&quot;#dialog-error&quot;).textContent = err.message; }
+    finally { submit.disabled = false; }
+  };
+}
+function report(err) {
+  if (dialog.open) dialog.querySelector(&quot;#dialog-error&quot;).textContent = err.message;
+  else openDialog(&quot;Could not complete action&quot;, `&lt;p&gt;${esc(err.message)}&lt;/p&gt;&lt;button data-close&gt;Close&lt;/button&gt;`);
+}
+async function commit(transform, message, replace = false) {
+  function write() {
+    const current = replace ? fresh() : readState();
+    const updated = validate(transform(current) || current);
+    // Write once, before changing the screen. A failed write keeps the old register.
+    try { localStorage.setItem(KEY, JSON.stringify(updated)); }
+    catch { throw new Error(&quot;Your browser could not save the change. Check free space and browser storage permissions.&quot;); }
+    state = updated;
+    locked = &quot;&quot;;
+  }
+  if (navigator.locks) await navigator.locks.request(KEY, write);
+  else write();
+  render();
+  if (message) notify(message);
+}
+function field(label, contents) { return `&lt;label class=&quot;field&quot;&gt;${label}${contents}&lt;/label&gt;`; }
+function select(name, values, selected) { return `&lt;select name=&quot;${name}&quot;&gt;${options(values, selected)}&lt;/select&gt;`; }
+function startsDialog(code) {
+  const kinds = COURSES[code][4].length === 1 ? [...COURSES[code][4]] : [&quot;Unassigned&quot;,...COURSES[code][4]];
+  if (!kinds.includes(&quot;Unassigned&quot;) &amp;&amp; state.starts.some(x =&gt; x.code === code &amp;&amp; x.kind === &quot;Unassigned&quot;)) kinds.unshift(&quot;Unassigned&quot;);
+  const before = state.starts.filter(x =&gt; x.code === code);
+  const fields = kinds.map(k =&gt; {
+    const x = before.find(v =&gt; v.kind === k) || {p:0,t:0};
+    const input = (n,label) =&gt; field(label,`&lt;input type=&quot;number&quot; min=&quot;0&quot; max=&quot;1000000&quot; step=&quot;1&quot; name=&quot;${n}-${k}&quot; value=&quot;${x[n]}&quot; required inputmode=&quot;numeric&quot;&gt;`);
+    return `&lt;div&gt;&lt;strong&gt;${k === &quot;Unassigned&quot; ? &quot;Combined count (type unknown)&quot; : k}&lt;/strong&gt;
+      &lt;div class=&quot;pair&quot;&gt;${input(&quot;t&quot;,&quot;Classes held&quot;)}${input(&quot;p&quot;,&quot;Attended&quot;)}&lt;/div&gt;&lt;/div&gt;`;
+  }).join(&quot;&quot;);
+  formDialog(&quot;Starting counts · &quot; + code,`&lt;p class=&quot;meta&quot;&gt;Enter classes from before your first dated mark. Count each class once.
+    Combined counts appear as Unassigned in separate mode.&lt;/p&gt;&lt;div class=&quot;form-fields&quot;&gt;${fields}&lt;/div&gt;`, async f =&gt; {
+    const next = kinds.map(kind =&gt; ({code, kind, p:Number(f.get(&quot;p-&quot; + kind)), t:Number(f.get(&quot;t-&quot; + kind))}));
+    check(next.every(x =&gt; integer(x.t,0,1000000) &amp;&amp; integer(x.p,0,x.t)), &quot;Attended must be between zero and classes held for each row.&quot;);
+    await commit(s =&gt; {
+      check(JSON.stringify(s.starts.filter(x =&gt; x.code === code)) === JSON.stringify(before), &quot;These starting counts changed in another tab. Reopen the editor.&quot;);
+      s.starts = [...s.starts.filter(x =&gt; x.code !== code), ...next.filter(x =&gt; x.t)];
+    },&quot;Starting counts saved&quot;);
+  });
+}
+function slotDialog(old) {
+  const x = old || {id:crypto.randomUUID(), day:tableDay, first:1, last:1, code:&quot;BSM-160&quot;, kind:&quot;Lecture&quot;, batch:&quot;All&quot;};
+  const periods = PERIODS.map((v,i) =&gt; [i+1,`${v[0]} · ${v[1]}`]);
+  formDialog(old ? &quot;Edit scheduled class&quot; : &quot;Add a class&quot;,`&lt;div class=&quot;form-fields&quot;&gt;
+    ${field(&quot;Subject&quot;,select(&quot;code&quot;,Object.entries(COURSES).map(([c,info]) =&gt; [c,c + &quot; · &quot; + info[1]]),x.code))}
+    ${field(&quot;Day&quot;,select(&quot;day&quot;,DAYS.map((d,i) =&gt; [i,d]),x.day))}
+    &lt;div class=&quot;pair&quot;&gt;${field(&quot;Class type&quot;,select(&quot;kind&quot;,COURSES[x.code][4],x.kind))}${field(&quot;Batch&quot;,select(&quot;batch&quot;,groups(x.kind),x.batch))}&lt;/div&gt;
+    &lt;div class=&quot;pair&quot;&gt;${field(&quot;First period&quot;,select(&quot;first&quot;,periods,x.first))}${field(&quot;Last period&quot;,select(&quot;last&quot;,periods,x.last))}&lt;/div&gt;&lt;/div&gt;`,async f =&gt; {
+    const updated = {id:x.id, day:Number(f.get(&quot;day&quot;)), first:Number(f.get(&quot;first&quot;)), last:Number(f.get(&quot;last&quot;)),
+      code:f.get(&quot;code&quot;), kind:f.get(&quot;kind&quot;), batch:f.get(&quot;batch&quot;)};
+    check(validSlot(updated), &quot;Choose a last period at or after the first period.&quot;);
+    await commit(s =&gt; {
+      if (old) check(JSON.stringify(s.slots.find(v =&gt; v.id === x.id)) === JSON.stringify(old),&quot;This class changed in another tab. Reopen the editor.&quot;);
+      const clash = s.slots.find(v =&gt; v.id !== x.id &amp;&amp; overlap(v,updated));
+      check(!clash, clash ? `This overlaps ${clash.code} (${clash.batch}), ${periodText(clash)}.` : &quot;&quot;);
+      s.slots = [...s.slots.filter(v =&gt; v.id !== x.id), updated];
+    },&quot;Timetable saved&quot;);
+    tableDay = updated.day;
+    render();
+  });
+  const f = dialog.querySelector(&quot;form&quot;).elements;
+  const setBatch = () =&gt; { f.batch.innerHTML = options(groups(f.kind.value),f.batch.value); };
+  f.code.onchange = () =&gt; { f.kind.innerHTML = options(COURSES[f.code.value][4],f.kind.value); setBatch(); };
+  f.kind.onchange = setBatch;
+  f.first.onchange = () =&gt; { if (+f.last.value &lt; +f.first.value) f.last.value = f.first.value; };
+}
+function confirmation(title, description, label, callback, danger = true) {
+  formDialog(title,`&lt;p&gt;${esc(description)}&lt;/p&gt;`,callback,label,danger);
+}
+function recordAction(key, erase) {
+  const [date,id] = key.split(&quot;/&quot;);
+  const record = state.marks.find(x =&gt; x.date === date &amp;&amp; x.id === id);
+  check(record,&quot;This mark is no longer available.&quot;);
+  const caption = `${record.code} · ${record.kind} · ${dateLabel(date)}`;
+  async function change(status) {
+    await commit(s =&gt; {
+      const i = s.marks.findIndex(x =&gt; x.date === date &amp;&amp; x.id === id);
+      check(i &gt;= 0 &amp;&amp; s.marks[i].status === record.status,&quot;This mark changed. Reopen its history.&quot;);
+      if (status) s.marks[i].status = status;
+      else s.marks.splice(i,1);
+    },status ? &quot;Mark updated&quot; : &quot;Mark deleted&quot;);
+  }
+  if (erase) confirmation(&quot;Delete this mark?&quot;,caption,&quot;Delete mark&quot;,() =&gt; change(null));
+  else formDialog(&quot;Edit attendance mark&quot;,`&lt;p class=&quot;meta&quot;&gt;${caption}&lt;/p&gt;&lt;div class=&quot;form-fields&quot;&gt;
+    ${field(&quot;Attendance&quot;,select(&quot;status&quot;,STATUSES,record.status))}&lt;/div&gt;`,f =&gt; change(f.get(&quot;status&quot;)));
+}
+async function mark(id, status) {
+  const date = selectedDate;
+  check(isDate(date) &amp;&amp; date &lt;= localDate(), &quot;Choose today or a past date.&quot;);
+  await commit(s =&gt; {
+    const x = onDate(s,date).find(v =&gt; v.id === id);
+    check(x,&quot;This class changed. Check the timetable.&quot;);
+    const exists = x.status !== undefined;
+    s.marks = s.marks.filter(v =&gt; v.date !== date || v.id !== id);
+    if (status) s.marks.push({...x,date,status});
+    else check(exists, &quot;This mark has already been removed.&quot;);
+  },status ? status + &quot; saved&quot; : &quot;Mark undone&quot;);
+}
+function download(text, name) {
+  const url = URL.createObjectURL(new Blob([text],{type:&quot;application/json&quot;}));
+  const a = document.createElement(&quot;a&quot;);
+  a.href = url; a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() =&gt; URL.revokeObjectURL(url),30000);
+}
+async function importFile(file) {
+  check(file.size &lt;= 12 * 1024 * 1024, &quot;Choose an Attendance Tracker backup smaller than 12 MB.&quot;);
+  let incoming;
+  try { incoming = validate(JSON.parse(await file.text())); }
+  catch (err) { throw new Error(err instanceof SyntaxError ? &quot;The file is not valid JSON.&quot; : err.message); }
+  confirmation(&quot;Restore this backup?&quot;,`Replace this device’s register with ${incoming.marks.length} dated marks, ${incoming.slots.length} scheduled classes and the saved starting counts and settings?`,
+    &quot;Restore backup&quot;,() =&gt; commit(() =&gt; incoming,&quot;Backup restored&quot;,true));
+}
+document.addEventListener(&quot;click&quot;, async e =&gt; {
+  if (e.target.closest(&quot;.skip&quot;)) { e.preventDefault(); main.focus(); return; }
+  if (e.target.id === &quot;date&quot; &amp;&amp; matchMedia(&quot;(max-width: 720px)&quot;).matches &amp;&amp; e.target.showPicker) {
+    try { e.target.showPicker(); } catch { /* Native date input remains available. */ }
+  }
+  const b = e.target.closest(&quot;button&quot;);
+  if (!b) return;
+  const d = b.dataset;
+  try {
+    if (&quot;close&quot; in d) return dialog.close();
+    if (&quot;go&quot; in d) { location.hash = d.go; return; }
+    if (&quot;mark&quot; in d) return await mark(d.mark,d.status);
+    if (&quot;undo&quot; in d) return await mark(d.undo,null);
+    if (&quot;start&quot; in d) return startsDialog(d.start);
+    if (&quot;day&quot; in d) { tableDay = +d.day; render(); return; }
+    if (&quot;add&quot; in d) return slotDialog();
+    if (&quot;slot&quot; in d) return slotDialog(state.slots.find(x =&gt; x.id === d.slot));
+    if (&quot;remove&quot; in d) {
+      const x = state.slots.find(v =&gt; v.id === d.remove);
+      return confirmation(&quot;Remove recurring class?&quot;,`${x.code} · ${DAYS[x.day]} · ${periodText(x)}. Previously marked classes stay in your history.`,&quot;Remove class&quot;,
+        () =&gt; commit(s =&gt; { s.slots = s.slots.filter(v =&gt; v.id !== x.id); },&quot;Class removed&quot;));
+    }
+    if (&quot;record&quot; in d) return recordAction(d.record,false);
+    if (&quot;erase&quot; in d) return recordAction(d.erase,true);
+    if (&quot;export&quot; in d) return download(JSON.stringify(readState(),null,2),&quot;attendance-&quot; + localDate() + &quot;.json&quot;);
+    if (&quot;raw&quot; in d) return download(localStorage.getItem(KEY) || &quot;&quot;,&quot;attendance-recovery.json&quot;);
+    if (&quot;import&quot; in d) return document.querySelector(&quot;#file&quot;).click();
+    if (&quot;reset&quot; in d) return confirmation(&quot;Reset all data?&quot;,&quot;This erases all attendance marks and starting counts on this device and restores the original timetable and settings. Export a backup first if you want to keep them.&quot;,
+      &quot;Erase and reset&quot;,() =&gt; commit(() =&gt; fresh(),&quot;Register reset&quot;,true));
+  } catch (err) { report(err); }
+});
+document.addEventListener(&quot;change&quot;,async e =&gt; {
+  const el = e.target;
+  try {
+    if (el.id === &quot;date&quot;) {
+      if (isDate(el.value) &amp;&amp; el.value &lt;= localDate()) selectedDate = el.value;
+      else notify(&quot;Choose today or a past date&quot;);
+      render();
+    }
+    if (el.id === &quot;file&quot; &amp;&amp; el.files.length) {
+      const file = el.files[0]; el.value = &quot;&quot;; await importFile(file);
+    }
+    if (el.dataset.setting) {
+      const key = el.dataset.setting;
+      const value = key === &quot;eca&quot; ? el.checked : key === &quot;split&quot; ? el.value === &quot;true&quot; : el.value;
+      await commit(s =&gt; { s.settings[key] = value; },&quot;Setting saved&quot;);
+    }
+  } catch (err) { render(); report(err); }
+});
+document.addEventListener(&quot;submit&quot;,async e =&gt; {
+  if (e.target.id !== &quot;target-form&quot;) return;
+  e.preventDefault();
+  const v = Number(document.querySelector(&quot;#target&quot;).value);
+  try { await commit(s =&gt; { s.settings.target = v; },&quot;Target saved&quot;); }
+  catch (err) { render(); report(err); }
+});
+window.addEventListener(&quot;hashchange&quot;,() =&gt; {
+  if (dialog.open) dialog.close();
+  render(); window.scrollTo(0,0); main.focus({preventScroll:true});
+});
+window.addEventListener(&quot;storage&quot;,e =&gt; { if (e.key === KEY || e.key === null) { reload(); render(); } });
+systemDark.addEventListener(&quot;change&quot;,theme);
+function refreshDay() {
+  const today = localDate();
+  if (today !== lastToday) {
+    if (selectedDate === lastToday) selectedDate = today;
+    lastToday = today;
+    render();
+  }
+}
+document.addEventListener(&quot;visibilitychange&quot;,() =&gt; { if (!document.hidden) refreshDay(); });
+setInterval(refreshDay,60000);
+function offlineText(message) {
+  offlineState = message;
+  const el = document.querySelector(&quot;#offline&quot;);
+  if (el) el.textContent = message;
+}
+async function prepareOffline() {
+  if (!(&quot;serviceWorker&quot; in navigator)) return offlineText(&quot;Open over HTTPS or localhost to enable offline access.&quot;);
+  try {
+    const reg = await navigator.serviceWorker.register(&quot;./sw.js&quot;);
+    const installing = reg.installing;
+    if (installing) installing.addEventListener(&quot;statechange&quot;,() =&gt; {
+      if (installing.state === &quot;redundant&quot; &amp;&amp; !reg.active) offlineText(&quot;Setup failed. Reopen online to retry.&quot;);
+    });
+    await navigator.serviceWorker.ready;
+    offlineText(&quot;Ready offline&quot;);
+  } catch { offlineText(&quot;Setup failed. Reopen online to retry.&quot;); }
+}
+reload(); render(); prepareOffline();
+
+</code></pre></details><details name="source"><summary><strong>manifest.json</strong><span>Installation details</span></summary><pre><code>{
+  &quot;id&quot;: &quot;./&quot;,
+  &quot;name&quot;: &quot;Attendance Tracker&quot;,
+  &quot;short_name&quot;: &quot;Attendance&quot;,
+  &quot;description&quot;: &quot;Mark college classes, track subject attendance and plan for your target.&quot;,
+  &quot;lang&quot;: &quot;en-IN&quot;,
+  &quot;dir&quot;: &quot;ltr&quot;,
+  &quot;start_url&quot;: &quot;./&quot;,
+  &quot;scope&quot;: &quot;./&quot;,
+  &quot;display&quot;: &quot;standalone&quot;,
+  &quot;theme_color&quot;: &quot;#173f36&quot;,
+  &quot;background_color&quot;: &quot;#f5f6f0&quot;,
+  &quot;categories&quot;: [&quot;education&quot;, &quot;productivity&quot;],
+  &quot;icons&quot;: [
+    {&quot;src&quot;: &quot;./icons/icon-192.png&quot;, &quot;sizes&quot;: &quot;192x192&quot;, &quot;type&quot;: &quot;image/png&quot;, &quot;purpose&quot;: &quot;any&quot;},
+    {&quot;src&quot;: &quot;./icons/icon-512.png&quot;, &quot;sizes&quot;: &quot;512x512&quot;, &quot;type&quot;: &quot;image/png&quot;, &quot;purpose&quot;: &quot;any&quot;},
+    {&quot;src&quot;: &quot;./icons/maskable-512.png&quot;, &quot;sizes&quot;: &quot;512x512&quot;, &quot;type&quot;: &quot;image/png&quot;, &quot;purpose&quot;: &quot;maskable&quot;}
+  ],
+  &quot;screenshots&quot;: [
+    {&quot;src&quot;: &quot;./screenshots/phone.png&quot;, &quot;sizes&quot;: &quot;1080x1920&quot;, &quot;type&quot;: &quot;image/png&quot;, &quot;form_factor&quot;: &quot;narrow&quot;, &quot;label&quot;: &quot;Daily register with example marks and overall attendance&quot;},
+    {&quot;src&quot;: &quot;./screenshots/phone-subjects.png&quot;, &quot;sizes&quot;: &quot;1080x1920&quot;, &quot;type&quot;: &quot;image/png&quot;, &quot;form_factor&quot;: &quot;narrow&quot;, &quot;label&quot;: &quot;Subject percentages and advice at a 75% target&quot;},
+    {&quot;src&quot;: &quot;./screenshots/desktop.png&quot;, &quot;sizes&quot;: &quot;1440x900&quot;, &quot;type&quot;: &quot;image/png&quot;, &quot;form_factor&quot;: &quot;wide&quot;, &quot;label&quot;: &quot;Subject attendance and target advice with example counts&quot;}
+  ],
+  &quot;shortcuts&quot;: [
+    {&quot;name&quot;: &quot;Subject attendance&quot;, &quot;url&quot;: &quot;./#subjects&quot;, &quot;icons&quot;: [{&quot;src&quot;: &quot;./icons/icon-192.png&quot;, &quot;sizes&quot;: &quot;192x192&quot;}]},
+    {&quot;name&quot;: &quot;Weekly timetable&quot;, &quot;url&quot;: &quot;./#timetable&quot;, &quot;icons&quot;: [{&quot;src&quot;: &quot;./icons/icon-192.png&quot;, &quot;sizes&quot;: &quot;192x192&quot;}]}
+  ]
+}
+
+</code></pre></details><details name="source"><summary><strong>sw.js</strong><span>Offline caching</span></summary><pre><code>&quot;use strict&quot;;
+
+// Bump VERSION whenever a deployment changes an application file.
+const VERSION = &quot;1&quot;;
+const scope = self.registration.scope;
+const prefix = &quot;attendance-shell:&quot; + scope + &quot;:&quot;;
+const cacheName = prefix + VERSION;
+const assets = [
+  &quot;./&quot;, &quot;./index.html&quot;, &quot;./style.css&quot;, &quot;./app.js&quot;, &quot;./manifest.json&quot;,
+  &quot;./privacy-policy.html&quot;, &quot;./icons/icon-192.png&quot;, &quot;./icons/icon-512.png&quot;,
+  &quot;./icons/maskable-512.png&quot;
+].map(path =&gt; new URL(path, scope).href);
+const assetSet = new Set(assets);
+self.addEventListener(&quot;install&quot;, event =&gt; {
+  event.waitUntil((async () =&gt; {
+    const cache = await caches.open(cacheName);
+    // Installation only succeeds after every essential local asset has arrived.
+    await cache.addAll(assets.map(url =&gt; new Request(url, {cache: &quot;reload&quot;})));
+  })());
+});
+self.addEventListener(&quot;activate&quot;, event =&gt; {
+  event.waitUntil((async () =&gt; {
+    const names = await caches.keys();
+    await Promise.all(names.filter(n =&gt; n.startsWith(prefix) &amp;&amp; n !== cacheName).map(n =&gt; caches.delete(n)));
+    await self.clients.claim();
+  })());
+});
+self.addEventListener(&quot;fetch&quot;, event =&gt; {
+  if (event.request.method !== &quot;GET&quot;) return;
+  const url = new URL(event.request.url);
+  url.hash = &quot;&quot;;
+  url.search = &quot;&quot;;
+  if (!assetSet.has(url.href)) return;
+  event.respondWith((async () =&gt; {
+    const cache = await caches.open(cacheName);
+    const hit = await cache.match(url.href);
+    if (hit) return hit;
+    const response = await fetch(event.request);
+    if (response.ok) await cache.put(url.href, response.clone());
+    return response;
+  })());
+});
+
+</code></pre></details><details name="source"><summary><strong>privacy-policy.html</strong><span>Public privacy policy</span></summary><pre><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;meta name=&quot;theme-color&quot; content=&quot;#173f36&quot;&gt;
+  &lt;title&gt;Privacy policy · Attendance Tracker&lt;/title&gt;
+  &lt;link rel=&quot;icon&quot; href=&quot;./icons/icon-192.png&quot;&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;./style.css&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header class=&quot;mast&quot;&gt;&lt;div class=&quot;wrap mast-inner&quot;&gt;&lt;a class=&quot;brand&quot; href=&quot;./&quot;&gt;
+    &lt;img src=&quot;./icons/icon-192.png&quot; width=&quot;38&quot; height=&quot;38&quot; alt=&quot;&quot;&gt;Attendance Tracker&lt;/a&gt;&lt;/div&gt;&lt;/header&gt;
+  &lt;main class=&quot;wrap policy&quot;&gt;
+    &lt;p class=&quot;eyebrow&quot;&gt;Attendance Tracker&lt;/p&gt;
+    &lt;h1&gt;Privacy policy&lt;/h1&gt;
+    &lt;p&gt;Attendance Tracker collects no personal data. Your attendance marks, starting counts, timetable and preferences stay in your browser’s local storage on your device. The app has no account, analytics, advertising or attendance server.&lt;/p&gt;
+    &lt;h2&gt;Offline storage&lt;/h2&gt;
+    &lt;p&gt;Your browser caches the application files so you can open the tracker offline. The app does not send your attendance records to the developer, your university or Google Play.&lt;/p&gt;
+    &lt;h2&gt;Backups and deletion&lt;/h2&gt;
+    &lt;p&gt;Export creates a JSON file at the destination you choose. If you share the file or save it to cloud storage, that destination receives a copy. Import reads the file you select on your device. Use Settings → Reset all data to erase your register, or clear this site’s data in your browser. Delete exported copies separately.&lt;/p&gt;
+    &lt;h2&gt;Web hosting and distribution&lt;/h2&gt;
+    &lt;p&gt;When you open the site online, its hosting provider, GitHub Pages, receives normal web requests. GitHub may log technical information such as IP addresses under its privacy statement. Google Play and your browser handle installation and their own service data under their respective policies.&lt;/p&gt;
+    &lt;p&gt;&lt;a href=&quot;https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement&quot;&gt;GitHub privacy statement&lt;/a&gt;&lt;/p&gt;
+    &lt;h2&gt;Privacy enquiries&lt;/h2&gt;
+    &lt;p&gt;You can contact the developer at the support email in the Google Play listing for Attendance Tracker.&lt;/p&gt;
+    &lt;p&gt;&lt;a href=&quot;./#settings&quot;&gt;Back to settings&lt;/a&gt;&lt;/p&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+
+</code></pre></details><h2 id="start-on-your-windows-laptop">Start on your Windows laptop</h2>
+<ol type="1">
+<li><p>Right-click the downloaded ZIP and select <strong>Extract All</strong>. Open the extracted folder and then open <strong>site</strong>. You should see <code>index.html</code>, <code>app.js</code>, <code>style.css</code> and the other app files.</p></li>
+<li><p>Click the address bar of that File Explorer window, type <code>cmd</code> and press Enter. It opens a Command Prompt in the correct folder.</p></li>
+<li><p>With your installed Python 3.12, run the command below. Keep that window open while testing.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bat"><code class="sourceCode dosbat"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>py <span class="at">-3</span>.12 <span class="at">-m</span> http.server 8000 -<span class="at">-bind</span> 127.0.0.1</span></code></pre></div>
+<p>If Windows cannot find the <code>py</code> launcher, run <code>python -m http.server 8000 --bind 127.0.0.1</code>. If port 8000 is busy, use 8001 in both the command and the address.</p></li>
+<li><p>Open <strong>http://localhost:8000/</strong> in Chrome or Edge. The app opens directly to Today. Opening the HTML by double-clicking it uses a file URL, which browsers cannot use to register a service worker.</p></li>
+<li><p>Open <strong>Settings</strong>. Select your lab and tutorial batches. For each subject, go to <strong>Subjects → subject name → Starting counts → Edit</strong>. If your portal shows 24 out of 30, enter <strong>30 held</strong> and <strong>24 attended</strong>. If you know only the combined total, put it in <strong>Combined count (type unknown)</strong>. If you know the breakdown, fill the type rows. Enter each class once.</p></li>
+<li><p>Test a Thursday. With P1 selected you should see the four-period Electrical Machines lab and the Mathematics lecture. Mark the lab Present and the total rises by four. Change it to Cancelled and those four disappear. Use Undo mark to return to unmarked. Choose any past date using the date field on Today.</p></li>
+<li><p>Open Settings and wait for <strong>Ready offline</strong>. Close the tab, stop the local server with <strong>Ctrl+C</strong>, then reopen the same address in the same browser profile. The app, privacy policy, settings and marking should still work. Restart the server when testing a new version. Keep local test data separate from your phone data, or move it with Export JSON and Import JSON.</p></li>
+</ol>
+<h2 id="what-goes-where">What goes where</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>site/index.html</code></td>
+<td>Application entry point and navigation shell</td>
+</tr>
+<tr class="even">
+<td><code>site/style.css</code></td>
+<td>Phone and desktop layouts, subject colours and themes</td>
+</tr>
+<tr class="odd">
+<td><code>site/app.js</code></td>
+<td>Timetable, calculations, storage, screens and controls</td>
+</tr>
+<tr class="even">
+<td><code>site/manifest.json</code></td>
+<td>Installation details, icons, screenshots and shortcuts</td>
+</tr>
+<tr class="odd">
+<td><code>site/sw.js</code></td>
+<td>Offline installation and cached application files</td>
+</tr>
+<tr class="even">
+<td><code>site/privacy-policy.html</code></td>
+<td>Public privacy policy</td>
+</tr>
+<tr class="odd">
+<td><code>site/icons/</code></td>
+<td>192 px, 512 px and maskable 512 px PNG icons</td>
+</tr>
+<tr class="even">
+<td><code>site/screenshots/</code></td>
+<td>Install previews with illustrative attendance records</td>
+</tr>
+<tr class="odd">
+<td><code>site/.nojekyll</code></td>
+<td>Makes GitHub Pages serve special directories such as <code>.well-known</code></td>
+</tr>
+<tr class="even">
+<td><code>PLAY-STORE.md</code></td>
+<td>Listing text, screenshot suggestions and creative sizes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="publish-for-free-on-github-pages">Publish for free on GitHub Pages</h2>
+<p><strong>Simplest address for your first TWA:</strong> use a GitHub user site such as <code>https://YOURNAME.github.io/</code>. This lets the app and Android verification file live in one repository. Replace YOURNAME with your actual GitHub username.</p>
+<ol type="1">
+<li>Sign in to GitHub. Click <strong>+ → New repository</strong>. If you do not already have a user site, name the new public repository exactly <strong>YOURNAME.github.io</strong>. Add a README so the <code>main</code> branch exists, then create the repository. If you already use this site, choose the project-site option below to preserve your homepage.</li>
+<li>Open the repository and choose <strong>Add file → Upload files</strong>. Drag the <strong>contents</strong> of the extracted <code>site</code> folder, including <code>icons</code> and <code>screenshots</code>, into the upload area. The repository root should show <code>index.html</code> next to <code>sw.js</code>. Commit to <code>main</code>.</li>
+<li>Verify that the repository also contains a file named exactly <code>.nojekyll</code>. If the upload missed it, use <strong>Add file → Create new file</strong>, type <code>.nojekyll</code> as the name, add one blank line and commit. The file has no extension.</li>
+<li>In <strong>Settings → Pages → Build and deployment</strong>, select <strong>Deploy from a branch</strong>, choose <strong>main</strong> and <strong>/ (root)</strong>, and save. Wait for the Pages deployment to finish. Open the HTTPS address shown by Pages.</li>
+<li>Open the live app, mark a test class and check <strong>Settings → Ready offline</strong>. Open <code>manifest.json</code>, <code>icons/icon-512.png</code>, <code>screenshots/phone.png</code> and <code>privacy-policy.html</code> beneath that address. Each should load directly. In desktop Chrome, <strong>F12 → Application → Manifest</strong> shows the resolved start URL, scope and icons. Under <strong>Service Workers</strong>, confirm the worker is activated.</li>
+<li>In <code>privacy-policy.html</code>, add your actual public developer name and contact email under <strong>Privacy enquiries</strong> before submitting the app. Use the same developer identity and email in Play Console. After editing an app file, increase the cache version in <code>sw.js</code>, commit both changes and let Pages redeploy.</li>
+</ol>
+<p><strong>Project-site option.</strong> Use a public repository such as <code>attendance-tracker</code> and deploy its root the same way. Your app address becomes <code>https://YOURNAME.github.io/attendance-tracker/</code>. The supplied relative URLs support this layout. Android still reads the verification file at <code>https://YOURNAME.github.io/.well-known/assetlinks.json</code>. Publish that file and <code>.nojekyll</code> from the separate <strong>YOURNAME.github.io</strong> user-site repository at the origin root. If you already manage that root, merge the new statement with any existing ones. A custom domain you control can also host both the app and the root verification file.</p>
+<p><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site">GitHub Pages setup</a></p>
+<h2 id="install-and-test-on-your-android-phone">Install and test on your Android phone</h2>
+<ol type="1">
+<li>In <strong>Chrome</strong> on the phone, open the live HTTPS Pages address. Use the same normal browser profile throughout.</li>
+<li>Go to <strong>Settings</strong> inside Attendance Tracker and wait for <strong>Ready offline</strong>. Chrome’s first online visit downloads all the files required for a cold launch.</li>
+<li>Open Chrome’s <strong>⋮</strong> menu and choose <strong>Add to Home screen → Install</strong>, or <strong>Install app</strong> if shown. Select Install when Chrome offers a choice between installation and a shortcut.</li>
+<li>Close the browser tab and the app. Turn on airplane mode and turn Wi-Fi off. Tap the new app icon. Check that the register opens, mark a class, close the app and reopen it. The mark should survive. Turn connectivity back on afterwards.</li>
+<li>If Chrome offers only a shortcut, check the live manifest and active service worker in desktop Chrome. Check that all icon URLs open. Update Chrome and retry from the live HTTPS start URL.</li>
+</ol>
+<p><strong>First launch from Google Play.</strong> A Trusted Web Activity opens the website in a supporting Android browser. A newly downloaded Play wrapper on a device that has never cached this origin requires internet once. The Play download alone does not deliver the website’s files into Chrome’s cache. After that first online setup, the tracker can cold-start offline while its site data is retained. Clearing browser storage or changing browser providers can require another online visit. Guaranteed offline use on a completely fresh device requires an Android package with bundled web assets and a local launch path, which is a different packaging approach.</p>
+<h2 id="package-the-app-with-pwabuilder">Package the app with PWABuilder</h2>
+<ol type="1">
+<li>Open PWABuilder, paste your <strong>live HTTPS app address</strong>, including the trailing slash, and select <strong>Start</strong>. Use the live site address here because PWABuilder cannot scan your laptop’s localhost. Review the manifest, icons, screenshots, HTTPS and service-worker results. Fix any reported errors and rescan. Some PWABuilder suggestions describe optional device features. The published URL determines its actual report.</li>
+<li>Select <strong>Package for Stores → Android / Google Play</strong> and open the package options. Choose the <strong>Trusted Web Activity</strong> package where prompted. Set the app name to <strong>Attendance Tracker</strong>. Pick your own permanent, unique lowercase package ID, such as <code>io.github.yourname.attendancetracker</code>, replacing <code>yourname</code>. Write the exact ID down. It must match Play and the verification JSON.</li>
+<li>Keep the detected host and launch path. With a project site the host is <code>YOURNAME.github.io</code> and the launch path is <code>/attendance-tracker/</code>. Start with version name <code>1.0.0</code> and version code <code>1</code>. Generate the signed package using a new signing key for a new app, or your existing upload key for an update. Choose a current target Android API accepted by your Play Console.</li>
+<li>Download and extract the generated Android ZIP. Find the <strong>.aab</strong> (Play upload), the <strong>.apk</strong> if supplied (local installation), the generated association JSON and signing material. Keep the keystore, alias and passwords in a secure private backup for updates. Publish only the public asset association file. The website ZIP and the Android ZIP serve different purposes.</li>
+</ol>
+<p><a href="https://www.pwabuilder.com/">PWABuilder</a> · <a href="https://developer.chrome.com/docs/android/trusted-web-activity/">Trusted Web Activities</a></p>
+<h2 id="link-android-to-your-website">Link Android to your website</h2>
+<p>Android verifies the exact website origin, Android package ID and certificate used to sign the installed build. Local APKs and Play-installed builds can have different certificates.</p>
+<ol type="1">
+<li><p>For a locally signed APK, start with the SHA-256 signing certificate fingerprint in PWABuilder’s generated <code>assetlinks.json</code>. To obtain the Play fingerprint, create the app in Play Console and start its first release as described below. Enable Play App Signing. Open the app’s <strong>App integrity / App signing</strong> page and find <strong>App signing key certificate → SHA-256 certificate fingerprint</strong>. Some accounts show that page after the first signed AAB has been uploaded to a draft release.</p></li>
+<li><p>In the repository that serves the <strong>root of the origin</strong>, use <strong>Add file → Create new file</strong>. Type <code>.well-known/assetlinks.json</code> as the filename. For a new association, use the following JSON. Replace the package ID and both sample strings. Use the actual colon-separated SHA-256 fingerprints, each containing 32 pairs of hexadecimal digits. If both certs are identical, keep one entry. If you only distribute through Play, you can use the Play app signing fingerprint alone.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ot">[</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">{</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;relation&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;delegate_permission/common.handle_all_urls&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;target&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;namespace&quot;</span><span class="fu">:</span> <span class="st">&quot;android_app&quot;</span><span class="fu">,</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;package_name&quot;</span><span class="fu">:</span> <span class="st">&quot;io.github.yourname.attendancetracker&quot;</span><span class="fu">,</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;sha256_cert_fingerprints&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;REPLACE_WITH_PLAY_APP_SIGNING_SHA256&quot;</span><span class="ot">,</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;REPLACE_WITH_LOCAL_APK_SIGNING_SHA256&quot;</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>      <span class="ot">]</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="ot">]</span></span></code></pre></div></li>
+<li><p>Commit and wait for Pages. Open <code>https://YOURNAME.github.io/.well-known/assetlinks.json</code> directly. For a custom domain, use the exact host opened by the TWA. In Windows Command Prompt, run:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bat"><code class="sourceCode dosbat"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>curl.exe <span class="at">-i</span> https:/<span class="at">/YOURNAME</span>.github.io/.well<span class="at">-known/assetlinks</span>.json</span></code></pre></div>
+<p>Look for a direct <strong>200</strong> response, a JSON content type and your actual JSON array. A redirected URL, HTML page or 404 breaks verification. Check the root repository, spelling, case and <code>.nojekyll</code> if it fails.</p></li>
+<li><p>Install through the Play closed-test link and open the app online. A successfully verified TWA normally opens without a browser address bar. If a locally installed APK works and the Play build shows a toolbar, compare the <strong>Play app signing</strong> fingerprint with the published JSON. The upload-key fingerprint alone only covers builds actually signed with that key. Allow time for Pages and Android verification caches to update and relaunch online.</p></li>
+</ol>
+<p><a href="https://developers.google.com/digital-asset-links/v1/statements">Digital Asset Links statement format</a> · <a href="https://developer.android.com/studio/publish/app-signing">Android app signing</a></p>
+<h2 id="upload-the-aab-to-google-play-closed-testing">Upload the AAB to Google Play closed testing</h2>
+<ol type="1">
+<li>Sign in to Google Play Console, complete the developer account setup and required identity/device verification, then choose <strong>Create app</strong>. Enter <strong>Attendance Tracker</strong>, choose the default language, select <strong>App</strong> and <strong>Free</strong>, and complete the declarations using your own details.</li>
+<li>Under <strong>Store presence → Main store listing</strong>, paste the copy from <code>PLAY-STORE.md</code>. Upload the 512 px icon, a 1024 × 500 feature graphic, and the required phone screenshots. Add a developer support email. Under <strong>App content</strong>, provide your public HTTPS privacy-policy URL (including the project path if applicable).</li>
+<li>Complete the dashboard tasks, including app access, ads, audience, content rating, Data safety and any declarations currently required for your account. This implementation has no login, ads, analytics SDK or attendance upload. Answer for the final Android package and your actual hosting practices. Check Play’s definitions while completing Data safety.</li>
+<li>Open <strong>Testing → Closed testing</strong>, create or select a track, and choose the countries or regions where your testers are located. In <strong>Testers</strong>, add a list of testers’ Google-account email addresses or an eligible Google Group. Save the changes.</li>
+<li>In that track, create a release, set up <strong>Play App Signing</strong> when prompted, upload the PWABuilder <strong>.aab</strong>, and enter release notes such as “Initial closed test of offline attendance marking, subject totals and JSON backup.” Resolve validation errors and review warnings. For a replacement AAB, use the same package ID and upload key, and increase the version code.</li>
+<li>Copy the Play app signing certificate fingerprint and complete the root verification file above. Review the release, choose <strong>Start rollout to closed testing</strong> or <strong>Send for review</strong> as the Console directs, and check <strong>Publishing overview</strong> for changes awaiting submission or publication. Wait until the track is available to testers.</li>
+<li>Copy the opt-in link from the track’s <strong>Testers</strong> tab and share it with your invited testers. Each tester opens it with their invited Google account, joins the test and installs from Google Play. If a sideloaded build signed with a different key blocks installation, export the register before uninstalling the sideloaded build.</li>
+<li>Have testers check first online setup, airplane-mode relaunch, marking, batch filtering, backup/restore and the address bar. For personal developer accounts created after 13 November 2023, Google generally requires at least 12 opted-in testers for 14 consecutive days before you can apply for production access. Follow the live requirements on your dashboard. Closed testing itself can start before that period is completed.</li>
+</ol>
+<p><a href="https://play.google.com/console/">Play Console</a> · <a href="https://support.google.com/googleplay/android-developer/answer/9845334">Set up a closed test</a> · <a href="https://support.google.com/googleplay/android-developer/answer/14151465">Personal account testing requirements</a></p>
+<h2 id="how-the-register-counts-classes">How the register counts classes</h2>
+<ul>
+<li><strong>Unmarked</strong> waits for your decision. <strong>Cancelled</strong> stays visible in history. Both add zero to attended and held. Present adds to both counts. Absent adds only to held.</li>
+<li>The overall percentage is total attended divided by total held across enabled subjects, including starting counts. It is weighted by classes held.</li>
+<li>A four-period lab contributes four attendance units by default. Under <strong>One per lab</strong>, it contributes one. Changing this recalculates dated lab marks. Starting counts stay in the units you entered, so adjust them if the college used a different lab convention.</li>
+<li>The target accepts 0.01–100% with two decimal places. Advice uses integer arithmetic at the threshold. The displayed percentage rounds to one decimal. At 100%, any recorded absence makes an exact recovery to 100% impossible in a finite number of classes.</li>
+<li>Green means at least one additional absence keeps you at or above the target. Yellow means one additional absence would drop you below it. Red means you are already below. An empty register shows a neutral dash.</li>
+<li>Skip and recovery counts are attendance units. If you can skip two units, missing one four-period lab would exceed your allowance in period-counting mode.</li>
+<li>Group selection filters the daily register. Marks already earned stay in your totals if your batch changes. Turning off ECA-II hides that subject and excludes it from totals, while preserving its records for later.</li>
+<li>A saved mark retains its original subject, batch, date and period range. For dates without a saved mark, the register uses the current weekly timetable. A removed class with a saved mark remains available in subject history.</li>
+<li>In separate mode, lectures, tutorials and labs have their own totals. If you entered a combined starting count without its class type, it appears under <strong>Unassigned</strong>. Move those counts into the correct type rows once you know the breakdown.</li>
+<li>The app starts with P1/T1, ECA-II off, a 75% target, combined subjects and phone theme. It follows the written timetable, including Friday III–IV C Programming for P1. The preview screenshots contain sample marks. New registers start empty.</li>
+<li>Data is specific to the device, browser profile, origin and app folder. <strong>Settings → Export JSON</strong> makes a portable backup. <strong>Import JSON</strong> validates it and asks before replacing the current register.</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Attended</th>
+<th style="text-align: right;">Held</th>
+<th>At a 75% target</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">30</td>
+<td>80%, can skip 2</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">30</td>
+<td>66.7%, attend the next 10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td>75%, can skip 0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="store-listing">Google Play listing</h2>
+<p><strong>Title</strong><br />
+Attendance Tracker</p>
+<p><strong>Short description</strong><br />
+Track attendance offline and see how many classes you can skip or must attend.</p>
+<p><strong>Full description</strong></p>
+<p>Can you miss the next class and still meet your attendance target? Open a subject to see your percentage, how many more classes you can skip, or exactly how many you need to attend in a row.</p>
+<p>Attendance Tracker comes with the Semester II Electrical Engineering, Section B timetable for M.M.M. University of Technology, Gorakhpur. Choose your lab and tutorial batches and your daily register shows the classes on your schedule. You can edit the weekly timetable as it changes.</p>
+<ul>
+<li>Mark a class Present, Absent or Cancelled. Change a mark, undo it, or fill in a past date.</li>
+<li>Enter your existing attendance so your totals are accurate from day one.</li>
+<li>Follow the 75% target or set your own. Check weighted overall attendance and individual subjects.</li>
+<li>Count a multi-period lab by session or by period. Track lectures, tutorials and labs together or separately.</li>
+<li>Open any subject’s history to review and correct your records.</li>
+<li>Work offline after the first online setup. Use your phone’s theme or choose light or dark mode.</li>
+<li>Export a JSON backup and restore it when you change devices.</li>
+</ul>
+<p>Your register stays on your device. Attendance Tracker has no login, ads or analytics. This is a personal student tool, independent of the university.</p>
+<h2 id="screenshot-suggestions">Screenshot suggestions</h2>
+<p>Use a test profile with illustrative marks. The images in the app’s screenshots folder are real interface previews. Use phone.png and phone-subjects.png as your first two phone captures. For the Play phone gallery, capture at least two different phone screens and follow the current size requirements in Play Console. Portrait 1080 × 1920 PNG works well.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Order</th>
+<th>Phone screen</th>
+<th>What to show</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Today</td>
+<td>A marked lab, remaining classes and the overall attendance gauge. The included phone preview can be used here.</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Subjects</td>
+<td>Set three subjects to 24/30, 3/4 and 20/30. Show the green, yellow and red advice together.</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Subject history</td>
+<td>Open a subject with several marks, including a cancelled class. Show the date, type and edit controls.</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Timetable</td>
+<td>Open Thursday to show the P1 four-period lab alongside the P2 lab blocks.</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Settings</td>
+<td>Show lab weighting, batch selection and manual or system theme.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Store artwork.</strong> Use the included 512 × 512 regular PNG as the app icon. For the 1024 × 500 feature graphic, use the calendar-and-tick icon on the dark green background with the title “Attendance Tracker”. Keep important text inside generous margins. Upload the actual phone screenshots in the phone gallery. The wide screenshot in the app folder is for the desktop PWA install preview.</p>
+<p><a href="https://support.google.com/googleplay/android-developer/answer/9866151">Google Play graphic assets guidance</a></p>
+</main></body></html>
